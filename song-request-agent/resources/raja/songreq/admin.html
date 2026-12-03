@@ -1,0 +1,3623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>点歌插件 · 玩家设置端</title>
+<style>
+  :root {
+    /* ── Surface Elevation Ladder (Obsidian Graphite) ── */
+    --bg-canvas: #080a0f;
+    --bg-inset: #0b0e14;
+    --bg-surface-1: #10141c;
+    --bg-surface-2: #161b26;
+    --bg-surface-3: #1e2533;
+    --bg-glass: rgba(11, 14, 20, 0.82);
+
+    /* ── Hairlines, Specular Rim Light & Depth ── */
+    --border-subtle: rgba(255, 255, 255, 0.055);
+    --border-hairline: rgba(255, 255, 255, 0.088);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --sheen-top: inset 0 1px 0 rgba(255, 255, 255, 0.065);
+    --sheen-btn: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.44), 0 14px 32px -16px rgba(0, 0, 0, 0.68);
+    --shadow-sheet: 0 28px 70px -12px rgba(0, 0, 0, 0.84), 0 0 0 1px rgba(255, 255, 255, 0.09);
+
+    /* ── Ink Hierarchy (Halation-Free Dark Readability) ── */
+    --ink-primary: #eef2f8;
+    --ink-secondary: #9aa6bc;
+    --ink-muted: #66738a;
+    --ink-faint: #465166;
+
+    /* ── Signature Studio Accent (IIDX Scratch Ice-Cyan / Precision Azure) ── */
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.13);
+    --accent-border: rgba(56, 189, 248, 0.36);
+    --accent-ring: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    --accent-btn-bg: linear-gradient(180deg, #1b8ae8 0%, #0d69bd 100%);
+    --accent-btn-hover: linear-gradient(180deg, #2798f6 0%, #1376d0 100%);
+    --accent-btn-border: rgba(125, 211, 252, 0.42);
+
+    /* ── Disciplined Semantic Signals ── */
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.12);
+    --ok-border: rgba(52, 211, 153, 0.30);
+
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.13);
+    --warn-border: rgba(251, 191, 36, 0.32);
+
+    --danger: #fb7185;
+    --danger-solid: #e11d48;
+    --danger-soft: rgba(244, 63, 94, 0.13);
+    --danger-border: rgba(251, 113, 133, 0.34);
+
+    /* ── Typography (100% Local Native High-Craft Stacks) ── */
+    --font-sans: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "PingFang SC", "Noto Sans CJK JP", "Noto Sans CJK SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* ── Radius & Motion Physics ── */
+    --r-xs: 6px;
+    --r-sm: 9px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 120ms;
+    --dur-med: 180ms;
+  }
+  html[lang="ja"] {
+    --font-sans: "SF Pro Display", "Segoe UI Variable Display", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", "Noto Sans CJK JP", "Segoe UI", system-ui, sans-serif;
+  }
+  html[lang="zh-CN"] {
+    --font-sans: "SF Pro Display", "Segoe UI Variable Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: clip; }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(ellipse 75% 420px at 50% -110px, rgba(56, 189, 248, 0.095), transparent 72%),
+      radial-gradient(ellipse 40% 260px at 88% -40px, rgba(244, 63, 94, 0.045), transparent 70%);
+    background-attachment: fixed;
+    color: var(--ink-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  button, input, select { font-family: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  .hidden { display: none !important; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mono { font-family: var(--font-mono); }
+
+  .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+  .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+  .custom-scroll::-webkit-scrollbar-thumb { background: rgba(154, 166, 188, 0.24); border-radius: 999px; }
+  .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(154, 166, 188, 0.4); }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1.2;
+  }
+
+  /* ── 60px Frosted Studio Top Command Bar ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(145deg, #1b2434 0%, #0e131d 100%);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px -6px rgba(56, 189, 248, 0.35);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-title {
+    margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.015em;
+    color: var(--ink-primary);
+  }
+  .brand-deck-tag {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; padding: 2px 6px; border-radius: 5px;
+    color: var(--accent); background: var(--accent-soft);
+    border: 1px solid rgba(56, 189, 248, 0.24); flex-shrink: 0;
+  }
+  .relay-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px;
+    border-radius: 999px; font-size: 11px; font-weight: 550; flex-shrink: 0;
+    background: var(--bg-surface-2); border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+  }
+  .relay-pill.online {
+    background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok);
+  }
+  .relay-pill.reconn {
+    background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn);
+  }
+  .relay-dot {
+    width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0;
+    background: currentColor;
+  }
+  .relay-pill.online .relay-dot {
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+    animation: ledPulse 2.4s ease-in-out infinite;
+  }
+  .brand-sub {
+    margin: 2px 0 0; font-size: 11.5px; color: var(--ink-muted);
+    font-family: var(--font-mono); letter-spacing: -0.01em;
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .lang-seg {
+    display: inline-flex; align-items: center; gap: 2px;
+    height: 32px; padding: 2px; border-radius: 999px;
+    background: var(--bg-inset); border: 1px solid var(--border-hairline);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    height: 26px; padding: 0 9px; border-radius: 999px;
+    border: 1px solid transparent; background: transparent;
+    color: var(--ink-muted); font-size: 11.5px; font-weight: 550;
+    display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+  }
+  .lang-btn:hover { color: var(--ink-primary); }
+  .lang-btn.active {
+    background: var(--bg-surface-2); color: var(--accent);
+    border-color: var(--accent-border); font-weight: 650;
+    box-shadow: var(--sheen-top);
+  }
+  .pill-select {
+    height: 32px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--border-hairline); background: var(--bg-inset);
+    color: var(--ink-primary); font-size: 12px; font-weight: 500; outline: none; cursor: pointer;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background-color var(--dur-fast);
+  }
+  .pill-select:hover { border-color: var(--border-strong); background: var(--bg-surface-2); }
+  .pill-select:focus { border-color: var(--accent-border); box-shadow: var(--accent-ring); }
+  .pill-select option { background: #10141c; color: #eef2f8; }
+
+  .pill-btn {
+    height: 32px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--border-hairline); background: var(--bg-surface-2);
+    box-shadow: var(--sheen-top);
+    color: var(--ink-primary); font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none; white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform 100ms var(--ease-out);
+  }
+  .pill-btn:hover { background: var(--bg-surface-3); border-color: var(--border-strong); }
+  .pill-btn:active { transform: translateY(0.5px) scale(0.985); }
+  .pill-btn.primary {
+    background: var(--accent-btn-bg); border-color: var(--accent-btn-border);
+    box-shadow: var(--sheen-btn), 0 4px 14px -4px rgba(14, 165, 233, 0.45);
+    color: #ffffff; font-weight: 600;
+  }
+  .pill-btn.primary:hover { background: var(--accent-btn-hover); border-color: rgba(125, 211, 252, 0.58); }
+  .pill-btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.22); background: rgba(244, 63, 94, 0.06); }
+  .pill-btn.danger:hover { background: var(--danger-soft); border-color: var(--danger-border); color: #fda4af; }
+  .pill-btn.danger-solid {
+    background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+    border-color: rgba(253, 164, 175, 0.42); color: #fff; font-weight: 600;
+    box-shadow: var(--sheen-btn), 0 4px 12px -4px rgba(225, 29, 72, 0.55);
+  }
+  .pill-btn.active-inv {
+    background: var(--ink-primary); color: #080a0f; border-color: var(--ink-primary); font-weight: 650;
+    box-shadow: 0 4px 12px rgba(238, 242, 248, 0.16);
+  }
+  .pill-btn.sm { height: 28px; padding: 0 11px; font-size: 11.5px; }
+
+  /* ── Main 2-Column Studio Console ── */
+  .page { max-width: 1200px; margin: 0 auto; padding: 20px 24px 48px; }
+  .console-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 342px;
+    gap: 22px;
+    align-items: start;
+  }
+  .col-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .col-side { min-width: 0; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 78px; }
+
+  /* ── Machined Obsidian Cards ── */
+  .card {
+    background: var(--bg-surface-1);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--sheen-top), var(--shadow-card);
+  }
+  .card-pad { padding: 16px; }
+  .card-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0%, transparent 100%);
+  }
+  .card-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink-primary); }
+  .card-desc { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+
+  /* ── Recessed Machined 5-Tab Dock ── */
+  .seg-dock {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    padding: 4px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+  .seg-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .seg-btn {
+    position: relative;
+    height: 38px; padding: 0 8px; border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent; color: var(--ink-secondary);
+    font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .seg-btn:hover { color: var(--ink-primary); background: rgba(255, 255, 255, 0.035); }
+  .seg-btn.active {
+    background: var(--bg-surface-2);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+    font-weight: 600;
+    box-shadow: var(--sheen-top), 0 4px 12px rgba(0, 0, 0, 0.36);
+  }
+  .seg-btn.active::after {
+    content: "";
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 24px; height: 2px; border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+  }
+  .seg-badge {
+    padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+    font-family: var(--font-mono);
+    background: rgba(255, 255, 255, 0.05); color: var(--ink-muted);
+    border: 1px solid var(--border-subtle);
+  }
+  .seg-btn.active .seg-badge {
+    background: var(--accent-soft); color: var(--accent); border-color: rgba(56, 189, 248, 0.28);
+  }
+
+  /* ── Hardware Switches, Inputs, Chips, Keycaps, Sliders ── */
+  .pill-switch {
+    position: relative; display: inline-flex; align-items: center; width: 40px; height: 22px;
+    border-radius: 999px; border: 1px solid var(--border-hairline); background: var(--bg-inset); padding: 0;
+    flex-shrink: 0; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  }
+  .pill-switch[data-on="true"] {
+    background: linear-gradient(180deg, #1b8ae8 0%, #0d69bd 100%);
+    border-color: var(--accent-btn-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 12px rgba(56, 189, 248, 0.24);
+  }
+  .pill-switch .knob {
+    display: inline-block; width: 16px; height: 16px; border-radius: 999px;
+    background: var(--ink-secondary); transform: translateX(2px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+  .pill-switch[data-on="true"] .knob { transform: translateX(20px); background: #ffffff; }
+
+  .divide-row { border-top: 1px solid var(--border-subtle); }
+  .divide-row:first-child { border-top: none; }
+  .setting-row {
+    padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 12px;
+  }
+  .setting-label { font-size: 13px; font-weight: 550; color: var(--ink-primary); }
+  .setting-sub { font-size: 11.5px; color: var(--ink-secondary); margin-top: 2px; }
+  .setting-ctrl { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  .input-box, .select-box {
+    height: 34px; padding: 0 10px; border-radius: var(--r-sm);
+    border: 1px solid var(--border-hairline); background: var(--bg-inset); color: var(--ink-primary);
+    font-size: 12px; outline: none;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background-color var(--dur-fast);
+  }
+  .input-box::placeholder { color: var(--ink-faint); }
+  .input-box:focus, .select-box:focus {
+    border-color: var(--accent-border); box-shadow: var(--accent-ring); background: #0d1119;
+  }
+  .select-box option { background: #10141c; color: #eef2f8; }
+  .input-num { width: 82px; text-align: center; }
+
+  .btn-rect {
+    height: 30px; padding: 0 11px; border-radius: var(--r-sm);
+    border: 1px solid var(--border-hairline); background: var(--bg-surface-2);
+    box-shadow: var(--sheen-top);
+    color: var(--ink-primary); font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    text-decoration: none; white-space: nowrap;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform 100ms var(--ease-out);
+  }
+  .btn-rect:hover { background: var(--bg-surface-3); border-color: var(--border-strong); }
+  .btn-rect:active { transform: translateY(0.5px) scale(0.985); }
+  .btn-rect.primary {
+    background: var(--accent-btn-bg); border-color: var(--accent-btn-border);
+    box-shadow: var(--sheen-btn), 0 4px 14px -4px rgba(14, 165, 233, 0.42);
+    color: #ffffff; font-weight: 600;
+  }
+  .btn-rect.primary:hover { background: var(--accent-btn-hover); }
+  .btn-rect.ghost { background: transparent; border-color: var(--border-hairline); box-shadow: none; color: var(--ink-secondary); }
+  .btn-rect.ghost:hover { background: var(--bg-surface-2); color: var(--ink-primary); }
+  .btn-rect.listening {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    box-shadow: var(--accent-ring); font-weight: 600;
+  }
+
+  .mini-chip-btn {
+    height: 26px; padding: 0 9px; border-radius: 7px;
+    border: 1px solid var(--border-hairline); background: var(--bg-surface-2);
+    color: var(--ink-secondary); font-size: 11.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .mini-chip-btn:hover { background: var(--bg-surface-3); border-color: var(--border-strong); color: var(--ink-primary); }
+  .mini-chip-btn.active {
+    background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); font-weight: 600;
+  }
+  .mini-chip-btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.25); background: rgba(244, 63, 94, 0.07); }
+  .mini-chip-btn.danger:hover { background: var(--danger-soft); border-color: var(--danger-border); }
+
+  /* Segmented 3-Way Hardware Choice (e.g., LN Policy) */
+  .seg-inline {
+    display: inline-flex; padding: 3px; border-radius: 10px;
+    background: var(--bg-inset); border: 1px solid var(--border-hairline); gap: 2px;
+  }
+  .seg-inline-btn {
+    height: 28px; padding: 0 11px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: var(--ink-secondary); font-size: 12px; font-weight: 500;
+    transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+  }
+  .seg-inline-btn:hover { color: var(--ink-primary); }
+  .seg-inline-btn.active {
+    background: var(--bg-surface-2); border-color: var(--accent-border);
+    color: var(--accent); font-weight: 600; box-shadow: var(--sheen-top);
+  }
+
+  /* Hardware Key Mode Toggle Keys */
+  .mode-key {
+    height: 32px; padding: 0 12px; border-radius: 9px;
+    border: 1px solid var(--border-hairline); background: var(--bg-inset);
+    color: var(--ink-secondary); font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .mode-key .led {
+    width: 6px; height: 6px; border-radius: 999px;
+    background: var(--ink-faint); transition: background-color var(--dur-fast), box-shadow var(--dur-fast);
+  }
+  .mode-key:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+  .mode-key.active {
+    background: var(--accent-soft); border-color: var(--accent-border); color: #bae6fd;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .mode-key.active .led { background: var(--accent); box-shadow: 0 0 8px rgba(56, 189, 248, 0.85); }
+
+  /* Physical Keycap Badge */
+  .keycap {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 28px; padding: 0 10px;
+    border-radius: 7px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--ink-primary);
+    background: linear-gradient(180deg, #212838 0%, #141924 100%);
+    border: 1px solid rgba(255, 255, 255, 0.17);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 0 #07090d, 0 4px 10px rgba(0, 0, 0, 0.42);
+    user-select: none;
+  }
+  .keycap.sm { min-width: 28px; height: 24px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
+  .keycap.lg { min-width: 68px; height: 40px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
+  .keycap.off {
+    color: var(--ink-muted); background: var(--bg-inset);
+    border-color: var(--border-hairline); box-shadow: none;
+  }
+  .keycap.listening {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.22) 0%, rgba(13, 105, 189, 0.18) 100%);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 2px 0 #07090d;
+    animation: capPulse 1.3s ease-in-out infinite;
+  }
+
+  /* Custom Dark Range Slider */
+  .range-wrap { display: flex; align-items: center; gap: 12px; min-width: 210px; }
+  .range-input {
+    -webkit-appearance: none; appearance: none; flex: 1; height: 6px;
+    border-radius: 999px; background: var(--bg-inset);
+    border: 1px solid var(--border-hairline); outline: none; cursor: pointer;
+  }
+  .range-input::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+    border-radius: 999px; background: #eef2f8;
+    border: 2px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .range-input:hover::-webkit-slider-thumb { transform: scale(1.12); }
+  .range-input::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 999px; background: #eef2f8;
+    border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  }
+
+  /* ── Queue & History Rows ── */
+  .q-filter-bar {
+    padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px;
+  }
+  .q-row {
+    position: relative;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    transition: background-color var(--dur-fast);
+  }
+  .q-row:hover { background: rgba(255, 255, 255, 0.018); }
+  .q-row.is-first {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.085) 0%, rgba(56, 189, 248, 0.015) 55%, transparent 100%);
+    padding-left: 19px;
+  }
+  .q-row.is-first::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  }
+  .q-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
+  .emblem {
+    width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+    overflow: hidden; padding: 0 4px; white-space: nowrap; text-overflow: ellipsis;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+  .emblem.sm { width: 38px; height: 38px; border-radius: 10px; font-size: 11px; }
+  .q-idx {
+    padding: 2px 7px; border-radius: 6px;
+    background: var(--bg-surface-2); border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary); font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .q-row.is-first .q-idx {
+    background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);
+  }
+  .q-title { font-size: 14px; font-weight: 600; color: var(--ink-primary); letter-spacing: -0.005em; }
+  .q-meta {
+    margin-top: 4px; font-size: 12px; color: var(--ink-secondary);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px;
+  }
+  .q-note {
+    margin-top: 8px; padding: 6px 10px; border-radius: 0 8px 8px 0;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-left: 2px solid var(--accent-border);
+    font-size: 12px; color: var(--ink-primary); word-break: break-word;
+  }
+  .q-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .badge-first {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--ok-soft); border: 1px solid var(--ok-border);
+    color: var(--ok); font-size: 11.5px; font-weight: 600;
+  }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 999px;
+    border: 1px solid var(--border-hairline); background: var(--bg-surface-2); color: var(--ink-muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .icon-btn:hover { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+  /* Recent Played Rows with Beatoraja Clear Lamp Left Edge Bar */
+  .hist-row {
+    position: relative;
+    padding: 11px 16px 11px 19px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 12px;
+  }
+  .hist-lamp {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  }
+
+  /* ── Tables Tab ── */
+  .tbl-row {
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    transition: opacity var(--dur-fast), background-color var(--dur-fast);
+  }
+  .tbl-row:hover { background: rgba(255, 255, 255, 0.015); }
+  .tbl-row.off { opacity: 0.52; }
+  .tbl-range-box {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg-inset); border: 1px solid var(--border-hairline);
+    border-radius: var(--r-sm); padding: 3px 8px;
+  }
+  .tbl-range-box select {
+    height: 24px; border: none; background: transparent; color: var(--ink-primary);
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; outline: none; max-width: 110px;
+  }
+  .tbl-range-box option { background: #10141c; color: #eef2f8; }
+  .mini-bar {
+    width: 62px; height: 5px; border-radius: 999px;
+    background: var(--bg-inset); border: 1px solid var(--border-subtle);
+    position: relative; overflow: hidden;
+  }
+  .mini-bar-fill {
+    position: absolute; top: 0; bottom: 0; border-radius: 999px;
+    background: var(--accent); box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+  }
+
+  /* ── In-Game Hotkey Card ── */
+  .hotkey-card { transition: border-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out); }
+  .hotkey-card.focus-glow {
+    border-color: var(--accent);
+    box-shadow: var(--sheen-top), 0 0 0 3px rgba(56, 189, 248, 0.18), var(--shadow-card);
+  }
+  .hotkey-stage {
+    padding: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.04) 0%, transparent 100%);
+  }
+  .hotkey-preview { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 220px; }
+  .hotkey-chips-row {
+    padding: 12px 16px; border-top: 1px solid var(--border-subtle);
+    background: rgba(11, 14, 20, 0.48);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .hotkey-chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hotkey-footnote {
+    padding: 10px 16px; border-top: 1px solid var(--border-subtle);
+    font-size: 11.5px; color: var(--ink-muted); line-height: 1.5;
+  }
+  .hotkey-footnote code { font-family: var(--font-mono); color: var(--ink-secondary); }
+  .hotkey-footnote code.hl { color: var(--accent); }
+
+  /* ── Right Control Rail (Card-Ception-Free!) ── */
+  .status-hero {
+    padding: 15px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .status-hero.open { background: linear-gradient(180deg, rgba(52, 211, 153, 0.075) 0%, rgba(52, 211, 153, 0.015) 100%); }
+  .status-hero.closed { background: linear-gradient(180deg, rgba(244, 63, 94, 0.085) 0%, rgba(244, 63, 94, 0.015) 100%); }
+  .status-led {
+    width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0;
+  }
+  .status-hero.open .status-led {
+    background: var(--ok); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+    animation: ledPulse 2.4s ease-in-out infinite;
+  }
+  .status-hero.closed .status-led {
+    background: var(--danger); box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.2);
+  }
+  .rail-section {
+    padding: 13px 16px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .rail-section.first { border-top: none; }
+  .side-kv { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .kv-row {
+    padding: 9px 16px; border-top: 1px solid var(--border-subtle);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px;
+  }
+  .kv-row:first-child { border-top: none; }
+
+  /* Tight Scannable 118px QR Box (paired with quietZone=1) */
+  .qr-deck {
+    padding: 14px 16px; display: flex; align-items: center; gap: 14px;
+  }
+  .qr-box {
+    width: 118px; height: 118px; padding: 3px; border-radius: 9px;
+    background: #ffffff; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 10px 24px -8px rgba(0, 0, 0, 0.65);
+  }
+  .qr-box svg {
+    width: 100%; height: 100%; display: block;
+    shape-rendering: crispEdges; image-rendering: pixelated;
+  }
+  .url-chip {
+    padding: 6px 9px; border-radius: 8px;
+    background: var(--bg-inset); border: 1px solid var(--border-hairline);
+    font-size: 11px; color: var(--ink-secondary); user-select: all;
+  }
+
+  /* ── OBS Presets & Pure-CSS Live Miniature Style Previews ── */
+  .preset-cards { padding: 14px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .preset-card {
+    position: relative; text-align: left; padding: 12px; border-radius: var(--r-md);
+    border: 1px solid var(--border-hairline); background: var(--bg-inset);
+    display: flex; flex-direction: column; gap: 5px;
+    transition: border-color var(--dur-fast), background-color var(--dur-fast), box-shadow var(--dur-fast);
+  }
+  .preset-card:hover { background: var(--bg-surface-2); border-color: var(--border-strong); }
+  .preset-card.active {
+    border-color: var(--accent-border);
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.10) 0%, rgba(16, 20, 28, 0.92) 100%);
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.22), 0 0 0 1px rgba(56, 189, 248, 0.24);
+  }
+  .preset-check {
+    position: absolute; top: 9px; right: 9px; z-index: 3; width: 17px; height: 17px; border-radius: 999px;
+    background: var(--accent); color: #080a0f; font-size: 10px; font-weight: 800;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    display: none; align-items: center; justify-content: center;
+  }
+  .preset-card.active .preset-check { display: inline-flex; }
+
+  .style-preview {
+    height: 58px; border-radius: 8px; padding: 7px; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 7px; overflow: hidden;
+    position: relative;
+  }
+  .style-preview.pv-v1 {
+    background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.22), transparent 65%), linear-gradient(135deg, #111827, #06090f);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .style-preview.pv-v2 {
+    background-color: #0e131c;
+    background-image: linear-gradient(45deg, rgba(255,255,255,0.035) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.035) 75%),
+      linear-gradient(45deg, rgba(255,255,255,0.035) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.035) 75%);
+    background-size: 10px 10px; background-position: 0 0, 5px 5px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .style-preview.pv-v3 {
+    background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .pv-box-v1 {
+    flex: 1; height: 100%; border-radius: 6px; padding: 5px;
+    background: rgba(9, 12, 18, 0.84); border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .pv-box-v2 {
+    flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 5px;
+  }
+  .pv-pill-v2 {
+    height: 15px; border-radius: 5px; padding: 0 5px;
+    background: rgba(8, 10, 15, 0.78); border: 1px solid rgba(255, 255, 255, 0.28);
+    display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+  }
+  .pv-box-v3 {
+    flex: 1; height: 100%; border-radius: 6px; padding: 5px;
+    background: rgba(248, 250, 252, 0.90); border: 1px solid rgba(255, 255, 255, 0.85);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .pv-qr {
+    width: 28px; height: 28px; border-radius: 4px; background: #fff; padding: 2px; flex-shrink: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px;
+  }
+  .pv-qr i { display: block; border-radius: 0.5px; background: #0f172a; }
+  .pv-qr i.w { background: transparent; }
+  .pv-lines { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .pv-bar { height: 5px; border-radius: 99px; }
+
+  /* ── Blacklist Grid ── */
+  .bl-grid { padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .bl-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; background: var(--bg-surface-2); border: 1px solid var(--border-hairline);
+    font-size: 12px; color: var(--ink-primary);
+  }
+  .bl-chip button {
+    background: none; border: none; padding: 0 2px; color: var(--ink-muted); font-size: 11px;
+    transition: color var(--dur-fast);
+  }
+  .bl-chip button:hover { color: var(--danger); }
+
+  /* ── Modals & PIN Gate ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(4, 6, 10, 0.72);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-sheet {
+    width: 100%; max-width: 680px; max-height: 84vh;
+    background: var(--bg-surface-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-xl);
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: var(--sheen-top), var(--shadow-sheet);
+    animation: modalIn 180ms var(--ease-out);
+  }
+  .modal-sheet.narrow { max-width: 390px; padding: 26px 24px; text-align: center; gap: 14px; }
+  .modal-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 999px;
+    border: 1px solid var(--border-hairline); background: var(--bg-surface-2); color: var(--ink-secondary);
+    font-size: 12px; display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color var(--dur-fast), color var(--dur-fast);
+  }
+  .modal-close:hover { background: var(--bg-surface-3); color: var(--ink-primary); }
+  .tester-row {
+    padding: 11px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--border-subtle); font-size: 12px;
+  }
+  .tester-row:first-child { border-top: none; }
+
+  /* ── Mobile Bottom 6-Tile Studio Dock ── */
+  .mob-nav {
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(11, 14, 20, 0.92);
+    backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border-top: 1px solid var(--border-hairline);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .mob-nav-inner {
+    max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr);
+    min-height: 58px; padding: 4px 4px 5px; gap: 2px;
+  }
+  .mob-tile {
+    position: relative; min-height: 46px;
+    background: transparent; border: none; border-radius: 10px;
+    color: var(--ink-muted); font-size: 10.5px; font-weight: 500;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    transition: color var(--dur-fast), background-color var(--dur-fast);
+  }
+  .mob-tile.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+  .mob-tile.active::before {
+    content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 18px; height: 2px; border-radius: 999px; background: var(--accent);
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+    padding: 10px 18px; border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: rgba(22, 27, 38, 0.96); color: var(--ink-primary);
+    font-size: 12.5px; font-weight: 550; white-space: nowrap;
+    box-shadow: var(--sheen-top), 0 14px 36px rgba(0, 0, 0, 0.6);
+  }
+  .toast.err { border-color: var(--danger-border); color: #fda4af; background: rgba(34, 15, 22, 0.96); }
+
+  @keyframes ledPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.48; }
+  }
+  @keyframes capPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24), 0 2px 0 #07090d; }
+    50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.08), 0 2px 0 #07090d; }
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  @media (max-width: 1023px) {
+    .page { padding: 14px 14px calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .topbar-inner { padding: 0 14px; }
+    .console-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .col-side { position: static; }
+    .col-main.mob-hide, .col-side.mob-hide { display: none; }
+    .seg-dock-wrap { display: none; }
+    .mob-nav { display: block; }
+    .toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (max-width: 767px) {
+    .desk-only { display: none !important; }
+    .bl-grid, .preset-cards { grid-template-columns: minmax(0, 1fr); }
+    .q-row { flex-direction: column; align-items: stretch; gap: 8px; padding-block: 12px; }
+    .q-actions { justify-content: flex-end; }
+    .hotkey-stage { flex-direction: column; align-items: stretch; }
+    .lang-seg { height: 30px; }
+    .lang-btn { height: 24px; padding: 0 7px; font-size: 11px; }
+  }
+  @media (max-width: 520px) {
+    .topbar-inner { height: auto; min-height: 56px; padding: 6px 10px; gap: 8px; }
+    .brand { gap: 8px; }
+    .brand-mark { width: 32px; height: 32px; }
+    .brand-title { font-size: 14px; line-height: 1.2; white-space: normal; }
+    .top-actions { gap: 5px; }
+    #btn-open-tester, #btn-open-viewer { width: 38px; height: 38px; padding: 0; justify-content: center; }
+    #btn-open-tester-lbl, #btn-open-viewer-lbl {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+  }
+  @media (max-width: 360px) {
+    .topbar-inner { flex-wrap: wrap; row-gap: 5px; }
+    .brand { flex-basis: 100%; }
+    .top-actions { width: 100%; }
+    .lang-seg { margin-right: auto; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+            <rect x="4.5" y="13.5" width="5.2" height="8.5" rx="1.8" fill="#fb7185" />
+            <rect x="12" y="17.2" width="2.4" height="5.4" rx="0.9" fill="#f8fafc" />
+            <rect x="15.3" y="10.2" width="2.4" height="5.4" rx="0.9" fill="#38bdf8" />
+            <rect x="18.6" y="17.2" width="2.4" height="5.4" rx="0.9" fill="#f8fafc" />
+            <rect x="21.9" y="10.2" width="2.4" height="5.4" rx="0.9" fill="#38bdf8" />
+            <rect x="25.2" y="17.2" width="2.4" height="5.4" rx="0.9" fill="#f8fafc" />
+            <rect x="28.5" y="10.2" width="2.4" height="5.4" rx="0.9" fill="#38bdf8" />
+            <rect x="4.5" y="25.8" width="27" height="2.2" rx="1.1" fill="#38bdf8" fill-opacity="0.9" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title-row">
+            <h1 id="hdr-brand-title" class="brand-title truncate">点歌控制台</h1>
+            <span class="brand-deck-tag desk-only">HOST DECK</span>
+            <span id="hdr-relay-pill" class="relay-pill desk-only"></span>
+          </div>
+          <p id="hdr-rule-summary" class="brand-sub truncate tabular-nums">正在连接 Beatoraja Agent...</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div id="lang-switcher" class="lang-seg" role="group" aria-label="Language">
+          <button type="button" data-ui-lang="ja" class="lang-btn">日本語</button>
+          <button type="button" data-ui-lang="en" class="lang-btn">EN</button>
+          <button type="button" data-ui-lang="zh" class="lang-btn">中文</button>
+        </div>
+
+        <select id="preset-select" class="pill-select desk-only" aria-label="规则预设方案">
+          <option id="opt-preset-custom" value="custom">方案：自定义规则</option>
+          <option id="opt-preset-stream" value="stream">预设：常规直播接单</option>
+          <option id="opt-preset-insane" value="insane">预设：高难发狂狙击</option>
+          <option id="opt-preset-party" value="party">预设：好友局无拘束</option>
+        </select>
+
+        <button type="button" id="btn-open-tester" class="pill-btn">
+          <span id="icon-flask" style="display:inline-flex"></span>
+          <span id="btn-open-tester-lbl">规则试测</span>
+        </button>
+
+        <a id="btn-open-viewer" href="#" target="_blank" rel="noopener" class="pill-btn primary">
+          <span id="icon-ext-top" style="display:inline-flex"></span>
+          <span id="btn-open-viewer-lbl">打开点歌页</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="console-grid">
+      <section id="col-main" class="col-main">
+        <div class="seg-dock seg-dock-wrap">
+          <div id="host-tabs" class="seg-grid"></div>
+        </div>
+        <div id="tab-content" style="display:flex;flex-direction:column;gap:16px"></div>
+      </section>
+
+      <aside id="right-sidebar" class="col-side mob-hide"></aside>
+    </div>
+  </main>
+
+  <nav id="mob-nav" class="mob-nav" aria-label="控制台导航">
+    <div id="mobile-bottom-tabs" class="mob-nav-inner"></div>
+  </nav>
+
+  <!-- Real DB Rule Tester Modal -->
+  <div id="tester-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">LOCAL DB DIAGNOSTIC</div>
+          <div id="tester-modal-title" style="font-size:15px;font-weight:600;margin-top:3px">即时规则试测（基于本地 songdata.db）</div>
+          <div id="tester-modal-desc" style="font-size:12px;color:var(--ink-secondary);margin-top:2px">按当前房主规则与黑名单实时校验本地谱面放行状态</div>
+        </div>
+        <button type="button" id="tester-close" class="modal-close" aria-label="关闭">✕</button>
+      </div>
+      <div style="padding:12px 18px;border-bottom:1px solid var(--border-subtle);background:rgba(11,14,20,0.65);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <input id="tester-search" class="input-box" style="flex:1;min-width:200px" type="text" placeholder="输入曲名、曲师或标签（如 sl8、st2、★13、LN）..." />
+        <span id="tester-stats" class="mono tabular-nums" style="font-size:11.5px;color:var(--ink-secondary)"></span>
+      </div>
+      <div id="tester-list" class="custom-scroll" style="flex:1;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- LAN PIN Auth Gate -->
+  <div id="pin-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet narrow">
+      <div style="width:46px;height:46px;border-radius:13px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);margin:0 auto;display:flex;align-items:center;justify-content:center" id="icon-pin-lock"></div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:5px">LAN ACCESS CONTROL</div>
+        <div id="pin-modal-title" style="font-size:16px;font-weight:650">局域网控制台 PIN 验证</div>
+        <div id="pin-modal-desc" style="font-size:12px;color:var(--ink-secondary);margin-top:5px">请输入游戏内菜单或 songreq-config.json (lanPin) 中显示的 4 位管理口令</div>
+      </div>
+      <input id="pin-input" class="input-box mono" style="width:100%;height:44px;text-align:center;font-size:20px;font-weight:700;letter-spacing:0.32em" type="password" maxlength="8" placeholder="••••" />
+      <div id="pin-err" style="font-size:12px;color:var(--danger);min-height:16px"></div>
+      <button type="button" id="pin-submit" class="pill-btn primary" style="width:100%;height:38px;justify-content:center">验证并进入控制台</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+const ICONS = {
+  flask: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>',
+  ext: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  list: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>',
+  table: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>',
+  shield: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+  globe: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+  ban: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>',
+  copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  refresh: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+  arrowUp: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>',
+  trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+  gamepad: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>',
+  folder: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+  lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  qr: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>',
+  tv: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>',
+  clock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  keyboard: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M6 9h.01"/><path d="M10 9h.01"/><path d="M14 9h.01"/><path d="M18 9h.01"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M7 17h10"/></svg>',
+};
+
+const I18N = {
+  ja: {
+    htmlLang: 'ja',
+    docTitle: 'BMS リクエスト管理コンソール',
+    brandTitle: 'リクエスト管理',
+    connectingAgent: 'Beatoraja Agent に接続中...',
+    presetAria: 'ルールプリセット',
+    presetCustom: 'プリセット：カスタム',
+    presetStream: 'プリセット：通常配信',
+    presetInsane: 'プリセット：発狂・高難易度',
+    presetParty: 'プリセット：フリー・身内戦',
+    btnRuleTester: 'ルール診断',
+    btnViewerPage: 'リクエストページ',
+    mobNavAria: 'コンソールナビゲーション',
+    testerTitle: 'リアルタイムルール診断（songdata.db）',
+    testerDesc: '現在のルールとブラックリストでローカル譜面の許可状態を検証',
+    closeLabel: '閉じる',
+    testerPlaceholder: '曲名・アーティスト・タグで検索（例: sl8, st2, ★13, LN）...',
+    pinTitle: 'LAN コンソール PIN 認証',
+    pinDesc: 'ゲーム内メニューまたは mod/songreq/songreq-config.json (lanPin) の 4 桁 PIN を入力してください',
+    pinSubmit: '認証してコンソールを開く',
+    pinInvalid: 'PIN が正しくありません',
+    pinAuthFail: 'PIN 認証に失敗しました',
+    cfOnline: 'Cloudflare 接続中',
+    connecting: '接続中...',
+    unlimitedShort: '無制限',
+    hdrSummary: (modes, openCnt, totalTbl, lenTxt, qLen, maxQ) =>
+      modes + ' · ' + openCnt + '/' + totalTbl + ' 表 · ' + lenTxt + ' · 待機 ' + qLen + '/' + maxQ,
+    tabQueue: '待機キュー',
+    tabTables: '難易度表',
+    tabRules: 'ルール・制限',
+    tabObs: 'OBS 配信',
+    tabBlacklist: 'ブラックリスト',
+    mobQueue: n => n ? ('キュー(' + n + ')') : 'キュー',
+    mobTables: '難易度表',
+    mobRules: 'ルール',
+    mobObs: 'OBS',
+    mobBlacklist: '規制',
+    mobRoom: 'ルーム',
+    timerOff: '未設定',
+    timerClosed: '受付終了',
+    timerRem: clk => '残り ' + clk,
+    roomOpenTitle: '受付中 · リクエスト可能',
+    roomClosedTitle: '受付停止中',
+    roomOpenSub: 'リスナーは譜面の検索とリクエストが可能です',
+    roomClosedSub: '現在は閲覧のみ可能で、新規リクエストは停止中です',
+    intakeTimerTitle: '受付タイマー（自動締切）',
+    minUnit: m => m + '分',
+    addMinUnit: m => '+' + m + '分',
+    btnStop: '停止',
+    customMinPlaceholder: '任意の分数',
+    btnStartTimer: '開始',
+    sessionCapTitle: '上限曲数（自動締切）',
+    capTaken: (c, l) => '受付 ' + c + '/' + l + ' 曲',
+    capUnlimited: '無制限',
+    capChip: n => n === 0 ? '無制限' : (n + '曲'),
+    customCapPlaceholder: '任意の曲数',
+    btnApplyCap: '設定して再開',
+    roomNameLabel: 'ルーム表示名',
+    lanPinLabel: 'LAN 管理 PIN',
+    qrCardTitle: 'セッション用リクエストQR',
+    qrActivePill: '起動中のみ有効',
+    qrDesc: '起動ごとに発行されます。ゲーム終了時に自動で無効化されます。',
+    btnCopyLink: 'URLコピー',
+    rotateTitle: '現在のURLを無効化して再発行',
+    rotateAria: 'ルームURLを再発行',
+    bridgeTitle: 'ゲーム連携・ホットキー',
+    agentRunning: 'Agent 稼働中',
+    folderLabel: '選曲フォルダ',
+    syncedQueueLabel: '同期済みキュー',
+    syncedQueueVal: n => n + ' 曲 · リクエスト順',
+    resultHookLabel: 'リザルト自動取得',
+    resultHookVal: '監視中',
+    hotkeyRowLabel: 'ゲーム内メニューキー',
+    hotkeyDisabledBadge: '無効',
+    btnEdit: '変更',
+    langRowLabel: 'メニュー・OBS 言語',
+    obsUrlTitle: 'OBS ブラウザソース URL',
+    lanPrefix: 'LAN ',
+    btnCopyObs: 'OBSコピー',
+    qFilterAll: n => '待機キュー (' + n + ')',
+    qFilterHist: n => 'プレイ済み (' + n + ')',
+    btnClearAsk: 'キューを空にする',
+    btnClearConfirm: '本当に空にする',
+    btnCancel: 'キャンセル',
+    queueCardDesc: folderHtml => 'ゲーム内フォルダ ' + folderHtml + ' へ自動同期（プレイ完了で自動消化）',
+    queueCountVal: n => '待機 ' + n + ' 曲',
+    queueEmpty: '待機中のリクエストはありません。右側のQRコードを共有して受付を始めましょう',
+    requesterPrefix: 'リクエスト：',
+    viewerFallback: 'リスナー',
+    hostPick: 'ホスト選曲',
+    badgeFirst: 'NEXT · 次の曲',
+    btnPin: '先頭へ',
+    btnRemove: '削除',
+    banTitle: 'このリクエスト者の端末・IPをブロック',
+    banAria: 'リクエスト者をブロック',
+    recentDesc: '直近のプレイ記録（JavaAgentがリザルトから自動取得）',
+    recentCount: n => n + ' 件',
+    recentEmpty: 'まだプレイ記録はありません',
+    recentBy: name => name + ' さんのリクエスト',
+    noPlay: 'NO PLAY',
+    tblCard1Title: 'キーモード・検索範囲',
+    keyModesLabel: '受付するキーモード',
+    keyModesSub: 'プレイ可能・受付対象のキーモードのみをリスナーに公開します',
+    outsideTablesLabel: '難易度表以外の全譜面検索を許可 (songdata.db)',
+    outsideTablesSub: 'オフにすると、下で有効化した難易度表内の譜面のみリクエスト可能になります',
+    tblCard2Title: '読み込み済み難易度表の許可設定（table/*.bmt）',
+    tblCard2Desc: (tc, sc) => tc + ' 件の難易度表を読み込み済み · 全 ' + sc + ' 譜面',
+    btnEnableAll: 'すべて有効',
+    btnDisableAll: 'すべて無効',
+    tblSearchPlaceholder: '難易度表名・記号で絞り込み（例: Satellite, Stella, ★, 皿, LN）...',
+    tblMeta: (tiers, rangeHtml, songs) => tiers + ' 段階' + rangeHtml + ' · ' + songs + ' 譜面',
+    tblDisabled: 'この難易度表は無効です',
+    hotkeyCardTitle: 'ゲーム内メニューのホットキー設定',
+    hotkeyCardDesc: 'beatoraja / Endless Dream の選曲画面から Alt+Tab 不要で管理メニューを開閉できます（即時反映）',
+    hotkeyDefaultChip: '初期値 HOME',
+    hotkeyCapTitle: 'クリックしてキー入力を割り当て',
+    hotkeyListening: '割り当てるキーを押してください... (ESCでキャンセル)',
+    hotkeyDisabledTitle: 'ゲーム内ホットキーは無効です',
+    hotkeyCurrent: k => '現在の割り当てキー：' + k,
+    hotkeyListeningSub: 'ナビゲーションキー・英数字キーに対応。beatoraja 標準の F1–F12 / Insert は避けることを推奨します',
+    hotkeyConflictSub: '注意：F1–F12 と Insert は beatoraja / Endless Dream の標準機能と競合するため、HOME 等の利用を推奨します',
+    hotkeyIdleSub: '右の「キー入力で設定」を押すか、下の競合しないおすすめキーから選択してください',
+    btnListening: 'キー待機中 (ESCで中止)',
+    btnRecordKey: 'キー入力で設定',
+    btnDisable: '無効',
+    hotkeyHomeRec: 'HOME 推奨',
+    cfgLangLabel: 'UI・ゲーム内メニュー・OBS 言語',
+    cfgLangSub: 'config.language に保存され、ゲーム内メニュー・OBS 配信オーバーレイ・応答言語に即時反映されます',
+    langAutoOpt: '自動 (Auto)',
+    hotkeyFootnote: '<code>mod/songreq/songreq-config.json</code> の <code class="hl">inGameMenuKey</code> に即時保存されます。ゲーム終了中でも JSON を直接編集できるほか、ゲーム内メニューからも再設定可能です。',
+    chartFiltersTitle: '譜面フィルター（songdata.db 解析）',
+    chartFiltersDesc: '地雷・ソフラン・LN などの譜面傾向に応じて自動制限します',
+    lnPolicyLabel: 'ロングノート設定 (LN / CN / HCN)',
+    lnPolicySub: 'LN・CN・HCN を含む譜面の許可・禁止・限定を指定します',
+    lnAllow: '許可',
+    lnBan: '禁止',
+    lnOnly: 'LN限定',
+    mineLabel: '地雷ノーツを許可 (Mine)',
+    mineSub: 'オフにすると地雷ノーツを含む譜面をリクエスト不可にします',
+    soflanLabel: 'ソフラン・停止ギミックを許可 (STOP / SOFLAN)',
+    soflanSub: 'オフにすると BPM 変化や停止ギミックを含む譜面をブロックします',
+    bpmMaxLabel: '最大 BPM 上限（0 で無制限）',
+    bpmMaxSub: '極端な高 BPM やネタ譜面を除外します',
+    durNotesTitle: '演奏時間・ノーツ数制限',
+    durNotesDesc: '長尺の耐久譜面や極端な物量譜面のリクエストを防止します',
+    lenMaxLabel: '最大演奏時間（秒・0 で無制限）',
+    lenMaxSubLim: (mmss, s) => '現在の上限：最大 ' + mmss + ' (' + s + '秒)',
+    lenMaxSubOff: '現在の上限：無制限',
+    notesRangeLabel: 'ノーツ数の許容範囲 (Total Notes)',
+    notesRangeSub: (lo, hi) => '現在の許可範囲：' + lo + ' ~ ' + hi + ' ノーツ',
+    antiSpamTitle: 'スパム対策・リクエスト枠・自動消化',
+    maxQueueLabel: 'キュー最大曲数',
+    maxQueueSub: '上限に達するとリスナー側で新規リクエストを自動停止します',
+    maxPerUserLabel: '1人あたりの同時リクエスト上限',
+    maxPerUserSub: '1曲プレイ完了するごとに枠が自動で戻ります',
+    maxPerUserOpt: v => '最大 ' + v + ' 曲',
+    cooldownLabel: '連続リクエストのクールダウン',
+    cooldownSub: 'ブラウザ端末ごとに間隔を設け、連投による占有を防ぎます',
+    cooldownOpts: [[0,'なし'],[15,'15秒'],[30,'30秒'],[60,'1分'],[90,'90秒'],[120,'2分']],
+    dupCooldownLabel: '同一譜面の再リクエスト制限',
+    dupCooldownSub: '同じ譜面が短時間に繰り返しリクエストされるのを防ぎます',
+    dupCooldownOpts: [[0,'制限なし'],[15,'15分間禁止'],[30,'30分間禁止'],[60,'60分間禁止']],
+    autoRemoveLabel: 'プレイ終了後にキューと選曲フォルダから自動削除',
+    autoRemoveSub: 'beatoraja のリザルト画面を検知して自動で消化します',
+    removeOnClearLabel: 'クリア時 (EASY以上) のみ自動削除',
+    removeOnClearSub: 'オンにすると FAILED の譜面はキューに残ります',
+    obsCardTitle: 'OBS ブラウザソース URL（設定変更は即時反映）',
+    obsCardDesc: szHtml => 'OBS の「ブラウザ」ソースに下の固定 URL を指定してください。推奨キャンバス：' + szHtml,
+    btnPreview: '別タブでプレビュー',
+    btnCopyForObs: 'OBS用URLコピー',
+    chipQrOnly: 'QR ソースをコピー',
+    chipQueueOnly: 'キューソースをコピー',
+    obsSplitHelp: '個別に配置するには、OBS でブラウザソースを 2 つ追加し、QR とキューの URL をそれぞれ貼り付けます。',
+    obsResTitle: '解像度プリセット',
+    obsResDesc: '配信解像度に合わせて文字サイズと QR コードサイズを一括調整します',
+    obsRecPrefix: 'OBS推奨 ',
+    obsRes1080Title: '1080p 高精細',
+    obsRes1080Desc: 'QR 240px・フルHD配信でも鮮明に読み取り可能',
+    obsRes720Title: '720p 標準',
+    obsRes720Desc: 'QR 180px・視認性と占有面積のバランス重視',
+    obsResCompactTitle: 'コンパクト',
+    obsResCompactDesc: 'QR 132px・画面端の狭いスペース向け',
+    obsStyleModeTitle: 'ビジュアルテーマ・表示モード',
+    obsV1Title: 'V1 オブシディアン',
+    obsV1Desc: '高コントラストな暗色すりガラス。多くの BMS スキンに馴染みます',
+    obsV2Title: 'V2 ミニマル透過',
+    obsV2Desc: '外枠なし・視認性の高い縁取りフローティングチップ表示',
+    obsV3Title: 'V3 ライトギャラリー',
+    obsV3Desc: '明るい半透明ガラス調。白基調の配信レイアウト向け',
+    obsModeAllTitle: 'QRコード + キュー',
+    obsModeAllDesc: 'コンパクトな QR をタイマー・結果・待機キューの横に表示',
+    obsModeQueueTitle: 'キューのみ',
+    obsModeQueueDesc: 'QR を隠し、待機キューとクリアランプのみ表示',
+    obsModeQrTitle: 'QRコードのみ',
+    obsModeQrDesc: '独立 QR ブロック＋締切タイマー・残り枠ピルを表示',
+    obsFineTitle: '詳細カスタマイズ（変更は即座に OBS へ反映）',
+    obsFineDesc: '最小クワイエットゾーン + 極細白枠 + crispEdges 鮮鋭化により、低ビットレート配信でもスマホで即読み取り可能',
+    obsQrSizeLabel: 'QR の基準サイズ (px)',
+    obsQrSizeSub: '横並びではコンパクトに表示し、QR 単独ソースでは指定サイズを使います。',
+    obsScaleLabel: 'オーバーレイ全体スケール',
+    obsScaleSub: 'オーバーレイ全体を等倍拡縮（75%〜160%）',
+    obsOpacityLabel: '背景パネルの不透明度',
+    obsOpacitySub: 'ガラス背景の濃さを調整（V1 / V3 で有効）',
+    obsMaxQLabel: 'キュー最大表示件数',
+    obsMaxQSub: '上限を超えた曲は「+N 曲待機中」として折り畳まれます',
+    obsMaxQChip: n => n + ' 曲',
+    obsShowTimerLabel: '締切タイマー・残り曲数枠を表示',
+    obsShowTimerSub: '受付タイマーや曲数上限が有効な場合、OBS 上にリアルタイム表示します',
+    obsShowLastLabel: '「直前のプレイ」と「前回の記録」ランプを表示',
+    obsShowLastSub: 'オフにすると QR と待機キューのみのシンプル表示になります',
+    blCardTitle: 'ブラックリスト管理（NGワード・ユーザー規制）',
+    blSongLabel: 'リクエスト禁止ワード・曲名',
+    blSongPlaceholder: 'キーワードを入力（例: 耐久, ネタ）',
+    btnAdd: '追加',
+    blSongEmpty: '登録された禁止ワードはありません',
+    ariaRemove: '削除',
+    blUserLabel: 'ブロック済み端末・IP（名前変更でも回避不可）',
+    blUserPlaceholder: '端末ID (fp_...) またはメモを入力',
+    btnBan: 'ブロック',
+    blUserEmpty: 'ブロック中のユーザーはいません',
+    ariaUnban: '解除',
+    relayCardTitle: 'Cloudflare 中継・beatoraja 連携設定',
+    relayCardDesc: '検索とリクエスト要求のみを軽量中継します。songdata.db はローカル PC 外へ送信されません',
+    workerUrlLabel: '公開リクエストサーバー URL',
+    roomSlugLabel: '現在のセッションルーム ID',
+    btnRotate: '再発行',
+    secretLabel: 'セッションシークレット (Session Secret)',
+    btnHide: '隠す',
+    btnShow: '表示',
+    folderNameLabel: 'beatoraja 選曲フォルダ名',
+    folderNameSub: '英数字または日本語（例: <code class="mono">[REQUEST]</code> / <code class="mono">[リクエスト]</code>）を推奨します',
+    localNetTitle: 'ローカルネットワーク（スマホ管理画面・OBS ソース）',
+    localNetDesc: '同じ Wi-Fi 上のスマホから下の URL を開き、PIN を入力して遠隔操作できます',
+    lanUrlLabel: 'LAN スマホ管理画面 URL',
+    btnCopyLan: 'LAN URLコピー',
+    obsFixedLabel: 'OBS 固定ブラウザソース URL',
+    netModeLabel: 'オーバーレイ表示モード (mode)',
+    netModeSub: '1つに統合、または ?mode=qr / ?mode=queue に分割配置できます',
+    netModeAllOpt: '標準：QRコード + 待機キュー',
+    netModeQueueOpt: 'mode=queue（待機キューのみ）',
+    netModeQrOpt: 'mode=qr（QRコードのみ）',
+    netStyleLabel: 'デフォルトテーマ (style)',
+    netStyleSub: 'URL 末尾に ?style=v1 / v2 / v3 を付けて個別指定も可能です',
+    netStyleV1Opt: 'V1：オブシディアン（暗色ガラス）',
+    netStyleV2Opt: 'V2：ミニマル透過（縁取り）',
+    netStyleV3Opt: 'V3：ライトギャラリー（明色）',
+    testerLoading: 'ローカル譜面を検証中...',
+    testerErr: '検索に失敗しました',
+    testerStats: (a, b) => '許可 ' + a + ' · 制限 ' + b,
+    testerEmpty: '一致する譜面が見つかりませんでした',
+    testerAllowed: '許可',
+    toastCopyEmpty: 'コピーする内容がありません',
+    toastActionFailed: '操作に失敗しました',
+    toastHotkeyCancelled: 'ホットキー設定をキャンセルしました',
+    toastHotkeyConflict: '（注意：ゲーム標準キーと競合する可能性があります）',
+    toastHotkeySet: k => 'ゲーム内ホットキーを ' + k + ' に設定しました',
+    toastHotkeyDisabled: 'ゲーム内ホットキーを無効にしました',
+    toastPresetStream: 'プリセット適用：通常配信',
+    toastPresetInsane: 'プリセット適用：発狂・高難易度',
+    toastPresetParty: 'プリセット適用：フリー・身内戦',
+    toastRoomOpened: 'リクエスト受付を再開しました',
+    toastRoomClosed: 'リクエスト受付を停止しました',
+    toastCopiedViewer: 'リクエスト URL をコピーしました',
+    toastCopiedObs: 'OBS 用 URL をコピーしました',
+    toastCopiedUrl: 'URL をコピーしました',
+    toastRotated: slug => '旧 URL を無効化しました。新ルーム ID：' + slug,
+    toastQueueCleared: '待機キューと選曲フォルダを空にしました',
+    toastBlSongAdded: kw => '禁止ワードを追加しました：' + kw,
+    toastBlSongRemoved: '禁止ワードを削除しました',
+    toastTimerStarted: m => m + ' 分間の受付タイマーを開始しました',
+    toastTimerStartedAuto: m => m + ' 分間の受付タイマーを開始（終了時に自動締切）',
+    toastTimerAdded: m => 'タイマーを ' + m + ' 分延長しました',
+    toastTimerCleared: '受付タイマーを停止しました',
+    toastCapApplied: n => '上限 ' + n + ' 曲に設定し受付を再開しました',
+    toastCapClearedOpen: '曲数上限を解除し受付を再開しました',
+    toastCapSetAuto: n => '上限 ' + n + ' 曲に設定しました（到達時に自動締切）',
+    toastCapOff: '曲数上限を解除しました',
+    toastBlUserAdded: v => 'ブラックリストに追加しました：' + v,
+    toastUnbanned: 'ブロックを解除しました',
+    toastObsRes: r => 'OBS 解像度を ' + r + ' に切り替えました',
+    toastObsStyle: 'OBS テーマを変更しました',
+    toastObsMode: 'OBS 表示モードを変更しました',
+    toastPinned: '次の曲（先頭）に移動しました',
+    toastRemoved: 'キューと選曲フォルダから削除しました',
+    toastBannedReq: 'リクエスト者をブロックし、関連曲をすべて削除しました',
+    toastMinKeyMode: 'キーモードは最低 1 つ有効にしてください',
+    toastTablesOn: 'すべての難易度表を有効化しました',
+    toastTablesOff: 'すべての難易度表を無効化しました',
+    toastCfgSaved: '設定を保存しました',
+    toastLangSaved: '言語設定をゲーム内メニュー・OBS に反映しました',
+    manualBanNick: '手動ブロック',
+    manualBanReason: '手動ブロック',
+    hostBanReason: 'ホストによるブロック',
+  },
+  en: {
+    htmlLang: 'en',
+    docTitle: 'BMS Song Request · Host Console',
+    brandTitle: 'Request Console',
+    connectingAgent: 'Connecting to Beatoraja Agent...',
+    presetAria: 'Rule Preset',
+    presetCustom: 'Preset: Custom',
+    presetStream: 'Preset: Standard Stream',
+    presetInsane: 'Preset: Insane / Hardcore',
+    presetParty: 'Preset: Casual / Party',
+    btnRuleTester: 'Rule Tester',
+    btnViewerPage: 'Viewer Page',
+    mobNavAria: 'Console Navigation',
+    testerTitle: 'Live Rule Tester (Local songdata.db)',
+    testerDesc: 'Check local charts against your active room rules and blacklist in real time',
+    closeLabel: 'Close',
+    testerPlaceholder: 'Search title, artist, or tag (e.g. sl8, st2, ★13, LN)...',
+    pinTitle: 'LAN Console PIN Verification',
+    pinDesc: 'Enter the 4-digit PIN shown in the in-game menu or mod/songreq/songreq-config.json (lanPin)',
+    pinSubmit: 'Verify & Enter Console',
+    pinInvalid: 'Incorrect PIN, please try again',
+    pinAuthFail: 'PIN verification failed',
+    cfOnline: 'Cloudflare Online',
+    connecting: 'Connecting...',
+    unlimitedShort: 'No limit',
+    hdrSummary: (modes, openCnt, totalTbl, lenTxt, qLen, maxQ) =>
+      modes + ' · ' + openCnt + '/' + totalTbl + ' tables · ' + lenTxt + ' · Queue ' + qLen + '/' + maxQ,
+    tabQueue: 'Queue',
+    tabTables: 'Tables',
+    tabRules: 'Rules',
+    tabObs: 'OBS',
+    tabBlacklist: 'Blacklist',
+    mobQueue: n => n ? ('Q(' + n + ')') : 'Queue',
+    mobTables: 'Tables',
+    mobRules: 'Rules',
+    mobObs: 'OBS',
+    mobBlacklist: 'Bans',
+    mobRoom: 'Room',
+    timerOff: 'Off',
+    timerClosed: 'Closed',
+    timerRem: clk => clk + ' left',
+    roomOpenTitle: 'Open · Accepting Requests',
+    roomClosedTitle: 'Closed · Requests Paused',
+    roomOpenSub: 'Viewers can browse charts and submit requests',
+    roomClosedSub: 'Viewers can browse only; new requests are paused',
+    intakeTimerTitle: 'Timed Request Window',
+    minUnit: m => m + 'm',
+    addMinUnit: m => '+' + m + 'm',
+    btnStop: 'Stop',
+    customMinPlaceholder: 'Minutes',
+    btnStartTimer: 'Start',
+    sessionCapTitle: 'Session Song Cap',
+    capTaken: (c, l) => c + '/' + l + ' taken',
+    capUnlimited: 'Unlimited',
+    capChip: n => n === 0 ? 'Off' : String(n),
+    customCapPlaceholder: 'Max songs',
+    btnApplyCap: 'Apply & Open',
+    roomNameLabel: 'Room Display Name',
+    lanPinLabel: 'LAN Admin PIN',
+    qrCardTitle: 'Session Request QR',
+    qrActivePill: 'Active Session',
+    qrDesc: 'Generated per launch; stays live while playing and expires automatically on exit.',
+    btnCopyLink: 'Copy Link',
+    rotateTitle: 'Revoke current link and generate a new room code',
+    rotateAria: 'Rotate room link',
+    bridgeTitle: 'Game Bridge & Hotkey',
+    agentRunning: 'Agent Running',
+    folderLabel: 'In-Game Folder',
+    syncedQueueLabel: 'Synced Queue',
+    syncedQueueVal: n => n + (n === 1 ? ' song · Strict order' : ' songs · Strict order'),
+    resultHookLabel: 'Result Capture',
+    resultHookVal: 'Listening',
+    hotkeyRowLabel: 'In-Game Menu Key',
+    hotkeyDisabledBadge: 'OFF',
+    btnEdit: 'Edit',
+    langRowLabel: 'Menu & OBS Language',
+    obsUrlTitle: 'OBS Browser Source URL',
+    lanPrefix: 'LAN ',
+    btnCopyObs: 'Copy OBS',
+    qFilterAll: n => 'Queue (' + n + ')',
+    qFilterHist: n => 'Played (' + n + ')',
+    btnClearAsk: 'Clear Queue',
+    btnClearConfirm: 'Confirm Clear',
+    btnCancel: 'Cancel',
+    queueCardDesc: folderHtml => 'Auto-synced to in-game folder ' + folderHtml + ' (auto-removed after play)',
+    queueCountVal: n => n + ' queued',
+    queueEmpty: 'Queue is empty. Share the QR code on the right to start receiving requests.',
+    requesterPrefix: 'By ',
+    viewerFallback: 'Viewer',
+    hostPick: 'Host Pick',
+    badgeFirst: 'NEXT · Up First',
+    btnPin: 'Pin Top',
+    btnRemove: 'Remove',
+    banTitle: 'Ban requester device & IP',
+    banAria: 'Ban requester',
+    recentDesc: 'Recent played results (auto-captured from result screen)',
+    recentCount: n => n + (n === 1 ? ' record' : ' records'),
+    recentEmpty: 'No played records yet',
+    recentBy: name => 'Requested by ' + name,
+    noPlay: 'NO PLAY',
+    tblCard1Title: 'Key Modes & Library Scope',
+    keyModesLabel: 'Allowed Key Modes',
+    keyModesSub: 'Only expose key modes you want to play to viewers',
+    outsideTablesLabel: 'Allow searching charts outside difficulty tables (songdata.db)',
+    outsideTablesSub: 'When disabled, viewers can only request charts from enabled tables below',
+    tblCard2Title: 'Loaded Difficulty Tables (table/*.bmt)',
+    tblCard2Desc: (tc, sc) => tc + ' tables loaded · ' + sc + ' charts total',
+    btnEnableAll: 'Enable All',
+    btnDisableAll: 'Disable All',
+    tblSearchPlaceholder: 'Filter by table name or symbol (e.g. Satellite, Stella, ★, LN)...',
+    tblMeta: (tiers, rangeHtml, songs) => tiers + ' tiers' + rangeHtml + ' · ' + songs + ' charts',
+    tblDisabled: 'Table disabled',
+    hotkeyCardTitle: 'In-Game Overlay Menu Hotkey',
+    hotkeyCardDesc: 'Press in beatoraja / Endless Dream song select to toggle the request manager without Alt+Tab (instant)',
+    hotkeyDefaultChip: 'Default HOME',
+    hotkeyCapTitle: 'Click to record hotkey',
+    hotkeyListening: 'Press any key to bind... (ESC to cancel)',
+    hotkeyDisabledTitle: 'In-game hotkey is disabled',
+    hotkeyCurrent: k => 'Current hotkey: ' + k,
+    hotkeyListeningSub: 'Supports navigation, letter, and number keys; avoid F1–F12 and Insert used by beatoraja',
+    hotkeyConflictSub: 'Note: F1–F12 and Insert conflict with built-in beatoraja / Endless Dream shortcuts; HOME is recommended',
+    hotkeyIdleSub: 'Click "Record Key" and press a key, or choose a conflict-free preset below',
+    btnListening: 'Listening (ESC cancel)',
+    btnRecordKey: 'Record Key',
+    btnDisable: 'Disable',
+    hotkeyHomeRec: 'HOME (Rec)',
+    cfgLangLabel: 'UI / In-Game Menu & OBS Language',
+    cfgLangSub: 'Synced to config.language; immediately updates the In-Game Menu, OBS Overlay, and default messages',
+    langAutoOpt: 'Auto',
+    hotkeyFootnote: 'Saved to <code class="hl">inGameMenuKey</code> in <code>mod/songreq/songreq-config.json</code>; you can also edit the JSON offline or rebind inside the in-game menu.',
+    chartFiltersTitle: 'Chart Feature Filters (songdata.db)',
+    chartFiltersDesc: 'Automatically block charts with mines, soflan, or unwanted chart patterns',
+    lnPolicyLabel: 'Long Note Policy (LN / CN / HCN)',
+    lnPolicySub: 'Allow, ban, or require long-note charts',
+    lnAllow: 'Allow',
+    lnBan: 'Ban',
+    lnOnly: 'LN Only',
+    mineLabel: 'Allow Mine Notes',
+    mineSub: 'When disabled, charts containing mine notes are blocked',
+    soflanLabel: 'Allow BPM Changes / Stops (SOFLAN)',
+    soflanSub: 'When disabled, charts with BPM changes or STOP gimmicks are blocked',
+    bpmMaxLabel: 'Max BPM Limit (0 = Unlimited)',
+    bpmMaxSub: 'Filter out extreme-BPM or gimmick charts',
+    durNotesTitle: 'Duration & Note Count Limits',
+    durNotesDesc: 'Prevent marathon endurance charts or extreme note-count requests',
+    lenMaxLabel: 'Max Chart Length (sec, 0 = Unlimited)',
+    lenMaxSubLim: (mmss, s) => 'Current limit: max ' + mmss + ' (' + s + 's)',
+    lenMaxSubOff: 'Current limit: Unlimited',
+    notesRangeLabel: 'Total Notes Range',
+    notesRangeSub: (lo, hi) => 'Allowed range: ' + lo + ' ~ ' + hi + ' notes',
+    antiSpamTitle: 'Anti-Spam, Quotas & Auto-Remove',
+    maxQueueLabel: 'Max Queue Size',
+    maxQueueSub: 'Notifies viewers when the room queue reaches capacity',
+    maxPerUserLabel: 'Max Active Requests per Viewer',
+    maxPerUserSub: 'Slot is returned automatically after each song is played',
+    maxPerUserOpt: v => 'Up to ' + v,
+    cooldownLabel: 'Per-Viewer Request Cooldown',
+    cooldownSub: 'Rate-limits per device fingerprint to prevent rapid queue flooding',
+    cooldownOpts: [[0,'None'],[15,'15s'],[30,'30s'],[60,'1 min'],[90,'90s'],[120,'2 min']],
+    dupCooldownLabel: 'Same-Chart Repeat Cooldown',
+    dupCooldownSub: 'Prevents the same chart from being requested repeatedly',
+    dupCooldownOpts: [[0,'Unlimited'],[15,'15 min'],[30,'30 min'],[60,'60 min']],
+    autoRemoveLabel: 'Auto-remove from folder & queue after play',
+    autoRemoveSub: 'JavaAgent listens to the beatoraja result screen and clears played charts',
+    removeOnClearLabel: 'Remove only on Clear (EASY+)',
+    removeOnClearSub: 'When enabled, FAILED plays remain in the queue',
+    obsCardTitle: 'OBS Browser Source URL (Live-synced, no re-paste)',
+    obsCardDesc: szHtml => 'Add a Browser Source in OBS with this fixed URL. Recommended canvas: ' + szHtml,
+    btnPreview: 'Preview',
+    btnCopyForObs: 'Copy for OBS',
+    chipQrOnly: 'Copy QR source',
+    chipQueueOnly: 'Copy queue source',
+    obsSplitHelp: 'For separate placement, add two browser sources in OBS and paste one link into each.',
+    obsResTitle: 'Resolution Presets',
+    obsResDesc: 'One-click preset for overlay typography and QR module size',
+    obsRecPrefix: 'OBS Rec. ',
+    obsRes1080Title: '1080p Crisp',
+    obsRes1080Desc: '240px QR — instant phone scan on Full HD streams',
+    obsRes720Title: '720p Standard',
+    obsRes720Desc: '180px QR — best balance of readability & footprint',
+    obsResCompactTitle: 'Compact',
+    obsResCompactDesc: '132px QR — designed for tight corner layouts',
+    obsStyleModeTitle: 'Visual Theme & Display Mode',
+    obsV1Title: 'V1 Obsidian Glass',
+    obsV1Desc: 'High-contrast dark frosted card fitting most BMS skins',
+    obsV2Title: 'V2 Broadcast Stroke',
+    obsV2Desc: 'No outer box; crisp translucent floating chips',
+    obsV3Title: 'V3 Gallery Light',
+    obsV3Desc: 'Clean light frosted glass for bright stream themes',
+    obsModeAllTitle: 'QR + Queue',
+    obsModeAllDesc: 'Compact QR beside the queue, timer and last result',
+    obsModeQueueTitle: 'Queue Only',
+    obsModeQueueDesc: 'Hides QR code; displays queue & Clear Lamps only',
+    obsModeQrTitle: 'QR Only',
+    obsModeQrDesc: 'Standalone QR block with countdown & cap status pills',
+    obsFineTitle: 'Fine Tuning (Pushes live to OBS on release)',
+    obsFineDesc: 'Tight quietZone=1 + minimal border + crispEdges rendering for instant scanning even at low bitrates',
+    obsQrSizeLabel: 'Base QR size (px)',
+    obsQrSizeSub: 'The combined view scales the QR to fit beside the queue. The standalone QR uses this size.',
+    obsScaleLabel: 'Overall Overlay Scale',
+    obsScaleSub: 'Proportionally scales the entire overlay (75%–160%)',
+    obsOpacityLabel: 'Panel Background Opacity',
+    obsOpacitySub: 'Adjusts frosted card opacity (applies to V1 / V3)',
+    obsMaxQLabel: 'Max Visible Queue Items',
+    obsMaxQSub: 'Overflow items fold into "+N more"',
+    obsMaxQChip: n => String(n),
+    obsShowTimerLabel: 'Show Countdown Timer & Cap Pills',
+    obsShowTimerSub: 'Displays live countdown and remaining cap beside the QR code',
+    obsShowLastLabel: 'Show "Just Played" & "Prev Best" Lamps',
+    obsShowLastSub: 'Turn off for a minimal QR + queue layout',
+    blCardTitle: 'Blacklist Moderation (Song Keywords & Viewers)',
+    blSongLabel: 'Blocked Song Titles / Keywords',
+    blSongPlaceholder: 'Enter keyword (e.g. marathon, troll)',
+    btnAdd: 'Add',
+    blSongEmpty: 'No blocked keywords',
+    ariaRemove: 'Remove',
+    blUserLabel: 'Banned Devices / IPs (persists across name changes)',
+    blUserPlaceholder: 'Enter device fingerprint fp_... or label',
+    btnBan: 'Ban',
+    blUserEmpty: 'No banned devices',
+    ariaUnban: 'Unban',
+    relayCardTitle: 'Cloudflare Relay & beatoraja Bridge',
+    relayCardDesc: 'Relays lightweight search & request RPCs only — your songdata.db stays local',
+    workerUrlLabel: 'Public Viewer Relay URL',
+    roomSlugLabel: 'Active Session Room Slug',
+    btnRotate: 'Rotate',
+    secretLabel: 'Session Secret',
+    btnHide: 'Hide',
+    btnShow: 'Show',
+    folderNameLabel: 'beatoraja In-Game Folder Name',
+    folderNameSub: 'ASCII or Japanese recommended (e.g. <code class="mono">[REQUEST]</code> / <code class="mono">[リクエスト]</code>) to avoid missing-glyph boxes',
+    localNetTitle: 'Local Network (LAN Mobile Console & OBS Source)',
+    localNetDesc: 'Open the LAN URL on your phone over the same Wi-Fi and enter the PIN to manage remotely',
+    lanUrlLabel: 'LAN Mobile Console URL',
+    btnCopyLan: 'Copy LAN URL',
+    obsFixedLabel: 'Fixed OBS Browser Source URL',
+    netModeLabel: 'Overlay Display Mode (mode)',
+    netModeSub: 'Show all in one source, or split into separate qr / queue sources',
+    netModeAllOpt: 'Default: QR + Queue',
+    netModeQueueOpt: 'mode=queue (Queue Only)',
+    netModeQrOpt: 'mode=qr (QR Only)',
+    netStyleLabel: 'Default Visual Style (style)',
+    netStyleSub: 'Can also be overridden per source with ?style=v1 / v2 / v3',
+    netStyleV1Opt: 'V1: Obsidian Glass',
+    netStyleV2Opt: 'V2: Broadcast Stroke',
+    netStyleV3Opt: 'V3: Gallery Light',
+    testerLoading: 'Checking local library...',
+    testerErr: 'Search failed',
+    testerStats: (a, b) => 'Allowed ' + a + ' · Blocked ' + b,
+    testerEmpty: 'No matching charts found',
+    testerAllowed: 'Allowed',
+    toastCopyEmpty: 'Nothing to copy',
+    toastActionFailed: 'Action failed',
+    toastHotkeyCancelled: 'Hotkey recording cancelled',
+    toastHotkeyConflict: ' (Warning: may conflict with a built-in game key)',
+    toastHotkeySet: k => 'In-game hotkey set to ' + k,
+    toastHotkeyDisabled: 'In-game hotkey disabled',
+    toastPresetStream: 'Applied preset: Standard Stream',
+    toastPresetInsane: 'Applied preset: Insane / Hardcore',
+    toastPresetParty: 'Applied preset: Casual / Party',
+    toastRoomOpened: 'Requests resumed',
+    toastRoomClosed: 'Requests paused',
+    toastCopiedViewer: 'Viewer link copied',
+    toastCopiedObs: 'OBS URL copied',
+    toastCopiedUrl: 'Link copied',
+    toastRotated: slug => 'Old link revoked. New slug: ' + slug,
+    toastQueueCleared: 'Cleared queue & in-game folder',
+    toastBlSongAdded: kw => 'Blocked keyword: ' + kw,
+    toastBlSongRemoved: 'Removed keyword from blacklist',
+    toastTimerStarted: m => 'Started ' + m + '-min request timer',
+    toastTimerStartedAuto: m => 'Started ' + m + '-min timer (auto-closes on expiry)',
+    toastTimerAdded: m => 'Extended timer by ' + m + ' min',
+    toastTimerCleared: 'Timer stopped',
+    toastCapApplied: n => 'Cap set to ' + n + ' songs & room reopened',
+    toastCapClearedOpen: 'Song cap removed & room reopened',
+    toastCapSetAuto: n => 'Cap set to ' + n + ' songs (auto-closes when full)',
+    toastCapOff: 'Song cap disabled',
+    toastBlUserAdded: v => 'Added to blacklist: ' + v,
+    toastUnbanned: 'Device unbanned',
+    toastObsRes: r => 'OBS resolution set to ' + r,
+    toastObsStyle: 'OBS theme updated',
+    toastObsMode: 'OBS display mode updated',
+    toastPinned: 'Pinned to top of queue',
+    toastRemoved: 'Removed from queue & folder',
+    toastBannedReq: 'Banned requester & removed their songs',
+    toastMinKeyMode: 'Keep at least one key mode enabled',
+    toastTablesOn: 'Enabled all difficulty tables',
+    toastTablesOff: 'Disabled all difficulty tables',
+    toastCfgSaved: 'Settings saved',
+    toastLangSaved: 'Language synced to In-Game Menu & OBS',
+    manualBanNick: 'Manual Ban',
+    manualBanReason: 'Manual Ban',
+    hostBanReason: 'Banned by host',
+  },
+  zh: {
+    htmlLang: 'zh-CN',
+    docTitle: '点歌插件 · 玩家设置端',
+    brandTitle: '点歌控制台',
+    connectingAgent: '正在连接 Beatoraja Agent...',
+    presetAria: '规则预设方案',
+    presetCustom: '方案：自定义规则',
+    presetStream: '预设：常规直播接单',
+    presetInsane: '预设：高难发狂狙击',
+    presetParty: '预设：好友局无拘束',
+    btnRuleTester: '规则试测',
+    btnViewerPage: '打开点歌页',
+    mobNavAria: '控制台导航',
+    testerTitle: '即时规则试测（基于本地 songdata.db）',
+    testerDesc: '按当前房主规则与黑名单实时校验本地谱面放行状态',
+    closeLabel: '关闭',
+    testerPlaceholder: '输入曲名、曲师或标签（如 sl8、st2、★13、LN）...',
+    pinTitle: '局域网控制台 PIN 验证',
+    pinDesc: '请输入游戏内菜单或 mod/songreq/songreq-config.json (lanPin) 中显示的 4 位管理口令',
+    pinSubmit: '验证并进入控制台',
+    pinInvalid: 'PIN 不正确，请重试',
+    pinAuthFail: 'PIN 验证失败',
+    cfOnline: 'Cloudflare 在线',
+    connecting: '连接中...',
+    unlimitedShort: '不限时',
+    hdrSummary: (modes, openCnt, totalTbl, lenTxt, qLen, maxQ) =>
+      modes + ' · ' + openCnt + '/' + totalTbl + ' 表 · ' + lenTxt + ' · 待播 ' + qLen + '/' + maxQ,
+    tabQueue: '待播列表',
+    tabTables: '难度表',
+    tabRules: '规则防刷',
+    tabObs: 'OBS 采集',
+    tabBlacklist: '黑名单',
+    mobQueue: n => n ? ('待播(' + n + ')') : '待播',
+    mobTables: '难度表',
+    mobRules: '规则',
+    mobObs: 'OBS',
+    mobBlacklist: '黑名单',
+    mobRoom: '房间码',
+    timerOff: '未开启',
+    timerClosed: '已截止',
+    timerRem: clk => '剩余 ' + clk,
+    roomOpenTitle: '营业中 · 正常接单',
+    roomClosedTitle: '已打烊 · 暂停接单',
+    roomOpenSub: '观众端可正常浏览与提交点歌',
+    roomClosedSub: '观众端当前仅可浏览，不可提交',
+    intakeTimerTitle: '限时点歌倒计时',
+    minUnit: m => m + '分',
+    addMinUnit: m => '+' + m + '分',
+    btnStop: '停止',
+    customMinPlaceholder: '自定义分钟',
+    btnStartTimer: '开始计时',
+    sessionCapTitle: '本轮限首自动截单',
+    capTaken: (c, l) => '已接 ' + c + '/' + l + ' 首',
+    capUnlimited: '不限首数',
+    capChip: n => n === 0 ? '不限' : ('限' + n + '首'),
+    customCapPlaceholder: '自定义首数',
+    btnApplyCap: '设定并重开',
+    roomNameLabel: '房间显示标题',
+    lanPinLabel: '局域网管理 PIN',
+    qrCardTitle: '本次启动点歌码',
+    qrActivePill: '运行期间有效',
+    qrDesc: '每次启动分配；不关游戏一直有效，关闭后自动销毁。',
+    btnCopyLink: '复制链接',
+    rotateTitle: '提前作废并重换随机码',
+    rotateAria: '重换房间码',
+    bridgeTitle: '游戏联动与热键',
+    agentRunning: 'Agent 运行中',
+    folderLabel: '选歌注入文件夹',
+    syncedQueueLabel: '已同步待打曲目',
+    syncedQueueVal: n => n + ' 首 · 严格顺序',
+    resultHookLabel: 'JavaAgent 结算回传',
+    resultHookVal: '监听同步中',
+    hotkeyRowLabel: '游戏内浮窗热键',
+    hotkeyDisabledBadge: '已禁用',
+    btnEdit: '修改',
+    langRowLabel: '菜单 / OBS 语言',
+    obsUrlTitle: 'OBS 独立采集地址',
+    lanPrefix: '局域网 ',
+    btnCopyObs: '复制 OBS',
+    qFilterAll: n => '待播列表 (' + n + ')',
+    qFilterHist: n => '已打完 (' + n + ')',
+    btnClearAsk: '清空列表',
+    btnClearConfirm: '确认清空',
+    btnCancel: '取消',
+    queueCardDesc: folderHtml => '自动同步至游戏文件夹 ' + folderHtml + '（游戏内打完自动消单）',
+    queueCountVal: n => n + ' 首待播',
+    queueEmpty: '当前暂无待播曲目，分享右侧二维码给观众即可开始点歌',
+    requesterPrefix: '点歌人：',
+    viewerFallback: '观众',
+    hostPick: '主播自选',
+    badgeFirst: 'NEXT · 游戏首曲',
+    btnPin: '置顶',
+    btnRemove: '拒绝',
+    banTitle: '拉黑点歌人设备与IP',
+    banAria: '拉黑点歌人',
+    recentDesc: '近期打完记录（JavaAgent 监听结算自动生成）',
+    recentCount: n => n + ' 条',
+    recentEmpty: '暂无打完记录',
+    recentBy: name => name + ' 点歌',
+    noPlay: '未游玩',
+    tblCard1Title: '按键模式与全曲库范围',
+    keyModesLabel: '允许点歌的按键模式',
+    keyModesSub: '只向观众开放你当前能打或想玩的按键类型',
+    outsideTablesLabel: '允许搜索难度表之外的全曲库 (songdata.db)',
+    outsideTablesSub: '关闭后，观众只能点下方已开启难度表中的曲目',
+    tblCard2Title: '本地已加载难度表权限（table/*.bmt）',
+    tblCard2Desc: (tc, sc) => '共加载 ' + tc + ' 张表 · 曲库总计 ' + sc + ' 谱',
+    btnEnableAll: '全部开启',
+    btnDisableAll: '全部关闭',
+    tblSearchPlaceholder: '筛选难度表名称或符号（例如 Satellite、Stella、★、皿、LN）...',
+    tblMeta: (tiers, rangeHtml, songs) => tiers + ' 档' + rangeHtml + ' · ' + songs + ' 谱',
+    tblDisabled: '已禁止该表点歌',
+    hotkeyCardTitle: '游戏内原生浮窗菜单快捷键',
+    hotkeyCardDesc: '在 Beatoraja / Endless Dream 选歌界面按下即可免切屏呼出点歌管理浮窗，修改后即时生效',
+    hotkeyDefaultChip: '默认 HOME',
+    hotkeyCapTitle: '点击开始录制快捷键',
+    hotkeyListening: '按下任意键绑定... 按 ESC 取消',
+    hotkeyDisabledTitle: '游戏内快捷键已禁用',
+    hotkeyCurrent: k => '当前绑定按键：' + k,
+    hotkeyListeningSub: '支持常规功能键、字母与数字键；请避开已被 Beatoraja 占用的 F1–F12 与 Insert',
+    hotkeyConflictSub: '提示：F1–F12 与 Insert 在 Beatoraja / Endless Dream 中有内置功能，建议改用 HOME 等无冲突键',
+    hotkeyIdleSub: '点击右侧「按键录制」直接敲击键盘，或从下方一键选取无冲突推荐热键',
+    btnListening: '等待按键 (ESC 取消)',
+    btnRecordKey: '按键录制',
+    btnDisable: '禁用',
+    hotkeyHomeRec: 'HOME 推荐',
+    cfgLangLabel: 'UI / 游戏内菜单与 OBS 语言',
+    cfgLangSub: '同步至 config.language，即时切换游戏内原生菜单、OBS 挂件与默认提示语言',
+    langAutoOpt: '自动 (Auto)',
+    hotkeyFootnote: '同步保存至 <code>mod/songreq/songreq-config.json</code> 的 <code class="hl">inGameMenuKey</code> 字段；游戏未运行时可直接离线编辑该 JSON，或直接在游戏内原生浮窗菜单中重新绑定。',
+    chartFiltersTitle: '谱面特征拦截（基于 songdata.db 谱面解析）',
+    chartFiltersDesc: '自动拦截含地雷、极端变速、不合口味的谱面',
+    lnPolicyLabel: '长条谱面策略 (LN / CN / HCN)',
+    lnPolicySub: '控制是否允许、禁用或仅限长条谱面',
+    lnAllow: '允许长条',
+    lnBan: '禁止长条',
+    lnOnly: '仅限长条',
+    mineLabel: '允许地雷音符 (Mine)',
+    mineSub: '关闭后将禁止带红色扣血地雷音符的初见杀谱面',
+    soflanLabel: '允许停顿 / 变速 (STOP / SOFLAN)',
+    soflanSub: '关闭后将拦截带变速或停顿特效的谱面',
+    bpmMaxLabel: '最高 BPM 上限（填 0 为不限）',
+    bpmMaxSub: '过滤 BPM 过高的恶搞或极限变速谱面',
+    durNotesTitle: '时长与物量限制',
+    durNotesDesc: '防止观众恶搞点进马拉松耐久曲或极端物量体力谱',
+    lenMaxLabel: '单曲最大时长上限（秒，0 为不限）',
+    lenMaxSubLim: (mmss, s) => '当前限制：最长 ' + mmss + ' (' + s + 's)',
+    lenMaxSubOff: '当前限制：不限制时长',
+    notesRangeLabel: '物量区间限制 (Total Notes)',
+    notesRangeSub: (lo, hi) => '当前允许：' + lo + ' ~ ' + hi + ' notes',
+    antiSpamTitle: '防刷队、排队配额与自动消单',
+    maxQueueLabel: '房间最大队列容量',
+    maxQueueSub: '队列满后观众端自动提示「队列已满」',
+    maxPerUserLabel: '每位观众同时在队列上限',
+    maxPerUserSub: '打完一首后自动返还名额',
+    maxPerUserOpt: v => '每人最多 ' + v + ' 首',
+    cooldownLabel: '同一观众连续点歌冷却时间',
+    cooldownSub: '按浏览器设备指纹节流，防止短时间连续抢队',
+    cooldownOpts: [[0,'无冷却'],[15,'15 秒'],[30,'30 秒'],[60,'1 分钟'],[90,'90 秒'],[120,'2 分钟']],
+    dupCooldownLabel: '同首曲目打完后冷却防重复',
+    dupCooldownSub: '避免同一首歌短时间被反复点播',
+    dupCooldownOpts: [[0,'不限制'],[15,'15 分钟内禁复点'],[30,'30 分钟内禁复点'],[60,'60 分钟内禁复点']],
+    autoRemoveLabel: '打完后自动从游戏文件夹与队列移除',
+    autoRemoveSub: 'JavaAgent 监听 Beatoraja 结算界面自动消单',
+    removeOnClearLabel: '仅过关 (EASY+) 才自动移除',
+    removeOnClearSub: '开启后 FAILED 曲目会继续保留在队列中',
+    obsCardTitle: 'OBS 独立浏览器源地址（配置实时推送，无需重贴）',
+    obsCardDesc: szHtml => '在 OBS 添加「浏览器」源填此纯净固定地址，当前推荐画布 ' + szHtml,
+    btnPreview: '新窗口预览',
+    btnCopyForObs: '复制给 OBS',
+    chipQrOnly: '复制二维码源',
+    chipQueueOnly: '复制队列源',
+    obsSplitHelp: '分开摆放时，在 OBS 添加两个浏览器源，分别粘贴二维码和队列地址。',
+    obsResTitle: '分辨率预设',
+    obsResDesc: '一键切换采集画布字号与二维码模块像素尺寸',
+    obsRecPrefix: 'OBS 建议 ',
+    obsRes1080Title: '1080p 超清',
+    obsRes1080Desc: '二维码 240px，高码率大屏推流依然秒扫',
+    obsRes720Title: '720p 高清默认',
+    obsRes720Desc: '二维码 180px，清晰度与画面占比最平衡',
+    obsResCompactTitle: '紧凑小窗',
+    obsResCompactDesc: '二维码 132px，适合角标空间紧凑布局',
+    obsStyleModeTitle: '视觉风格与显示模式',
+    obsV1Title: 'V1 黑曜石磨砂',
+    obsV1Desc: '深色高对比磨砂卡片，适配绝大多数 BMS 皮肤',
+    obsV2Title: 'V2 极简透明描边',
+    obsV2Desc: '无大背景外框，仅保留高可读悬浮描边胶囊',
+    obsV3Title: 'V3 浅色画廊浮层',
+    obsV3Desc: '纯净亮色半透明卡片，适合浅色直播主题',
+    obsModeAllTitle: '二维码 + 队列',
+    obsModeAllDesc: '二维码并排放在队列旁，搭配计时器与最近成绩',
+    obsModeQueueTitle: '仅待播队列',
+    obsModeQueueDesc: '隐藏二维码，只保留待播歌单与战绩灯',
+    obsModeQrTitle: '仅扫码二维码',
+    obsModeQrDesc: '独立扫码区，可在 OBS 中单独调整位置与缩放',
+    obsFineTitle: 'UI 精细调整（拖动松手立即推送至 OBS）',
+    obsFineDesc: '紧凑 1 格标准留白 + 极窄白边 + crispEdges 像素锐化，低码率推流下手机依然秒扫',
+    obsQrSizeLabel: '二维码基准尺寸 (px)',
+    obsQrSizeSub: '并排时二维码随布局缩放，独立二维码源按这里设置的尺寸显示。',
+    obsScaleLabel: '小组件整体缩放比例',
+    obsScaleSub: '等比缩放整个采集画面内容（75% ~ 160%）',
+    obsOpacityLabel: '卡片背景不透明度',
+    obsOpacitySub: '调节磨砂底色深浅（V1 / V3 风格生效）',
+    obsMaxQLabel: '最多显示待播条数',
+    obsMaxQSub: '超出条数自动折叠显示为「+N 首排队中」',
+    obsMaxQChip: n => n + ' 首',
+    obsShowTimerLabel: '二维码旁同步显示计时器与限首名额',
+    obsShowTimerSub: '开启限时点歌或限首接单后，在采集端实时同步倒计时 / 剩余名额',
+    obsShowLastLabel: '显示顶部「刚打完」与底部「上一局」战绩灯',
+    obsShowLastSub: '关闭后只保留纯粹的扫码区和待播歌单',
+    blCardTitle: '黑名单拦截（曲目关键词 / 恶意点歌观众）',
+    blSongLabel: '禁止被点的曲名 / 关键词',
+    blSongPlaceholder: '输入关键词（如 B29、耐久）',
+    btnAdd: '添加',
+    blSongEmpty: '暂无屏蔽曲目',
+    ariaRemove: '移除',
+    blUserLabel: '已拉黑设备指纹 / IP（改昵称也无法投稿）',
+    blUserPlaceholder: '输入设备指纹 fp_... 或标记',
+    btnBan: '拉黑',
+    blUserEmpty: '暂无拉黑设备',
+    ariaUnban: '解封',
+    relayCardTitle: 'Cloudflare 远程中转与 Beatoraja 联动',
+    relayCardDesc: '只转发轻量化查询与点歌指令，本地 songdata.db 始终留在你的电脑上',
+    workerUrlLabel: '公网点歌域名',
+    roomSlugLabel: '本次运行随机房间号',
+    btnRotate: '提前重换',
+    secretLabel: '本次运行密钥 (Session Secret)',
+    btnHide: '隐藏',
+    btnShow: '显示',
+    folderNameLabel: 'Beatoraja 游戏内选曲文件夹名称',
+    folderNameSub: '建议使用英文或日文（如 <code class="mono">[REQUEST]</code> / <code class="mono">[リクエスト]</code>），避免日文字体显示方框',
+    localNetTitle: '本地无头服务（局域网手机控制台 + OBS 浏览器源）',
+    localNetDesc: '手机连同一 Wi-Fi 打开局域网地址并输入 PIN 即可远程控台',
+    lanUrlLabel: '局域网手机控制台地址',
+    btnCopyLan: '复制局域网链接',
+    obsFixedLabel: 'OBS 固定浏览器源地址',
+    netModeLabel: '挂件展示内容 (mode)',
+    netModeSub: '可单地址同时显示，或拆成 qr / queue 两个浏览器源',
+    netModeAllOpt: '默认：二维码 + 待播队列',
+    netModeQueueOpt: 'mode=queue（仅待播队列）',
+    netModeQrOpt: 'mode=qr（仅二维码）',
+    netStyleLabel: '默认视觉风格 (style)',
+    netStyleSub: '也可在 OBS 地址后改 ?style=v1 / v2 / v3',
+    netStyleV1Opt: 'V1：黑曜石深色磨砂',
+    netStyleV2Opt: 'V2：极简高对比描边',
+    netStyleV3Opt: 'V3：浅色画廊浮层',
+    testerLoading: '正在校验本地曲库...',
+    testerErr: '查询失败',
+    testerStats: (a, b) => '放行 ' + a + ' · 拦截 ' + b,
+    testerEmpty: '未找到匹配谱面',
+    testerAllowed: '放行',
+    toastCopyEmpty: '当前无可复制内容',
+    toastActionFailed: '操作失败',
+    toastHotkeyCancelled: '已取消热键录制',
+    toastHotkeyConflict: '（提示：该键可能与游戏内置快捷键冲突）',
+    toastHotkeySet: k => '游戏内浮窗热键已设为 ' + k,
+    toastHotkeyDisabled: '已禁用游戏内浮窗快捷键',
+    toastPresetStream: '已应用预设：常规直播接单',
+    toastPresetInsane: '已应用预设：高难发狂狙击',
+    toastPresetParty: '已应用预设：好友局无拘束',
+    toastRoomOpened: '已恢复接单',
+    toastRoomClosed: '已暂停接单',
+    toastCopiedViewer: '已复制当前点歌链接',
+    toastCopiedObs: '已复制 OBS 浏览器源地址',
+    toastCopiedUrl: '已复制链接',
+    toastRotated: slug => '已作废旧码，新房间号：' + slug,
+    toastQueueCleared: '已清空待播列表与游戏文件夹',
+    toastBlSongAdded: kw => '已屏蔽曲目关键词：' + kw,
+    toastBlSongRemoved: '已移除曲目黑名单',
+    toastTimerStarted: m => '已开启 ' + m + ' 分钟限时点歌',
+    toastTimerStartedAuto: m => '已开启 ' + m + ' 分钟限时点歌（到期自动截单）',
+    toastTimerAdded: m => '已延长 ' + m + ' 分钟',
+    toastTimerCleared: '已取消倒计时',
+    toastCapApplied: n => '已设定本轮限 ' + n + ' 首并重新开单',
+    toastCapClearedOpen: '已取消首数上限并开单',
+    toastCapSetAuto: n => '已开启本轮限点 ' + n + ' 首（满额自动截单）',
+    toastCapOff: '已关闭首数限制',
+    toastBlUserAdded: v => '已加入黑名单：' + v,
+    toastUnbanned: '已解除该设备拉黑',
+    toastObsRes: r => 'OBS 分辨率已切换为 ' + r,
+    toastObsStyle: '已切换 OBS 视觉风格',
+    toastObsMode: '已切换 OBS 展示模式',
+    toastPinned: '已置顶为下一首播放',
+    toastRemoved: '已从待播列表及游戏文件夹移出',
+    toastBannedReq: '已拉黑该点歌人并移出其全部点歌',
+    toastMinKeyMode: '至少保留一种按键模式',
+    toastTablesOn: '已开启全部难度表',
+    toastTablesOff: '已关闭全部难度表',
+    toastCfgSaved: '配置已保存',
+    toastLangSaved: '语言设置已同步至游戏内菜单与 OBS',
+    manualBanNick: '手动封禁',
+    manualBanReason: '手动拉黑',
+    hostBanReason: '主播拉黑',
+  },
+};
+
+function normalizeLang(v) {
+  const s = String(v || '').trim().toLowerCase();
+  if (!s || s === 'auto') return '';
+  if (s === 'ja' || s.startsWith('ja-') || s.startsWith('ja_')) return 'ja';
+  if (s === 'zh' || s.startsWith('zh-') || s.startsWith('zh_')) return 'zh';
+  if (s === 'en' || s.startsWith('en-') || s.startsWith('en_')) return 'en';
+  return '';
+}
+
+function detectBrowserLang() {
+  const nav = String((typeof navigator !== 'undefined' && (navigator.language || (navigator.languages && navigator.languages[0]))) || '').toLowerCase();
+  if (nav.startsWith('ja')) return 'ja';
+  if (nav.startsWith('zh')) return 'zh';
+  return 'en';
+}
+
+const ADMIN_PARAMS = new URLSearchParams(location.search);
+const QP_LANG = normalizeLang(ADMIN_PARAMS.get('lang'));
+let storedAdminLang = '';
+try { storedAdminLang = normalizeLang(localStorage.getItem('raja_admin_lang')); } catch (_) {}
+let hasExplicitUiLang = Boolean(QP_LANG || storedAdminLang);
+let uiLang = QP_LANG || storedAdminLang || detectBrowserLang();
+
+function L() {
+  return I18N[uiLang] || I18N.en;
+}
+
+function applyStaticI18n() {
+  const t = L();
+  document.documentElement.lang = t.htmlLang;
+  document.title = t.docTitle;
+  document.getElementById('hdr-brand-title').textContent = t.brandTitle;
+  if (!state) {
+    document.getElementById('hdr-rule-summary').textContent = t.connectingAgent;
+  }
+  document.getElementById('preset-select').setAttribute('aria-label', t.presetAria);
+  document.getElementById('opt-preset-custom').textContent = t.presetCustom;
+  document.getElementById('opt-preset-stream').textContent = t.presetStream;
+  document.getElementById('opt-preset-insane').textContent = t.presetInsane;
+  document.getElementById('opt-preset-party').textContent = t.presetParty;
+  document.getElementById('btn-open-tester-lbl').textContent = t.btnRuleTester;
+  document.getElementById('btn-open-viewer-lbl').textContent = t.btnViewerPage;
+  document.getElementById('mob-nav').setAttribute('aria-label', t.mobNavAria);
+  document.getElementById('tester-modal-title').textContent = t.testerTitle;
+  document.getElementById('tester-modal-desc').textContent = t.testerDesc;
+  document.getElementById('tester-close').setAttribute('aria-label', t.closeLabel);
+  document.getElementById('tester-search').placeholder = t.testerPlaceholder;
+  document.getElementById('pin-modal-title').textContent = t.pinTitle;
+  document.getElementById('pin-modal-desc').textContent = t.pinDesc;
+  document.getElementById('pin-submit').textContent = t.pinSubmit;
+  const sw = document.getElementById('lang-switcher');
+  sw.querySelectorAll('[data-ui-lang]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-ui-lang') === uiLang);
+  });
+}
+
+function setUiLang(nextLang, persist) {
+  const norm = normalizeLang(nextLang);
+  if (!norm) return;
+  uiLang = norm;
+  if (persist) {
+    hasExplicitUiLang = true;
+    try { localStorage.setItem('raja_admin_lang', norm); } catch (_) {}
+  }
+  applyStaticI18n();
+  if (state) {
+    renderAll();
+    const tm = document.getElementById('tester-modal');
+    if (tm && !tm.classList.contains('hidden')) {
+      runTesterSearch();
+    }
+  }
+}
+
+function syncLangFromState(st) {
+  if (hasExplicitUiLang || !st) return;
+  const cfgLang = normalizeLang(st.config && st.config.language);
+  const next = cfgLang || detectBrowserLang();
+  if (next && next !== uiLang) {
+    uiLang = next;
+    applyStaticI18n();
+  }
+}
+
+function safeHttpHref(url) {
+  const s = String(url || '').trim();
+  return /^https?:\/\//i.test(s) ? s : '#';
+}
+
+const MODE_OPTIONS = [
+  { id: 7, label: '7K SP' },
+  { id: 14, label: '14K DP' },
+  { id: 9, label: '9K PMS' },
+  { id: 5, label: '5K' },
+  { id: 10, label: '10K DP' },
+];
+
+// Harmonized 11-Tier Beatoraja Clear Lamps (HARD = incandescent silver-white #f8fafc)
+const CLEAR_INFO = {
+  0:  { text: 'NO PLAY',    color: '#66738a', bar: 'rgba(148,163,184,0.28)', glow: '' },
+  1:  { text: 'FAILED',     color: '#f87171', bar: '#ef4444', glow: '' },
+  2:  { text: 'ASSIST',     color: '#c084fc', bar: '#a855f7', glow: '' },
+  3:  { text: 'L-ASSIST',   color: '#d8b4fe', bar: '#c084fc', glow: '' },
+  4:  { text: 'EASY',       color: '#4ade80', bar: '#22c55e', glow: '' },
+  5:  { text: 'CLEAR',      color: '#38bdf8', bar: '#38bdf8', glow: '0 0 8px rgba(56,189,248,0.45)' },
+  6:  { text: 'HARD',       color: '#f8fafc', bar: '#ffffff', glow: '0 0 10px rgba(248,250,252,0.62)' },
+  7:  { text: 'EX-HARD',    color: '#fbbf24', bar: '#f59e0b', glow: '0 0 10px rgba(251,191,36,0.5)' },
+  8:  { text: 'FULL COMBO', color: '#7dd3fc', bar: 'linear-gradient(180deg,#38bdf8,#a78bfa,#f472b6)', glow: '0 0 10px rgba(125,211,252,0.5)' },
+  9:  { text: 'PERFECT',    color: '#93c5fd', bar: 'linear-gradient(180deg,#7dd3fc,#c084fc,#fbbf24)', glow: '0 0 10px rgba(147,197,253,0.55)' },
+  10: { text: 'MAX',        color: '#f9a8d4', bar: 'linear-gradient(180deg,#f9a8d4,#fde68a,#7dd3fc)', glow: '0 0 10px rgba(249,168,212,0.55)' },
+};
+
+// Dark Jewel Difficulty Table Palette (replaces light-mode pastel blobs)
+const TABLE_PALETTE = [
+  { bg: 'rgba(56, 189, 248, 0.13)',  bd: 'rgba(56, 189, 248, 0.34)',  fg: '#7dd3fc', glow: 'rgba(56, 189, 248, 0.22)' },
+  { bg: 'rgba(167, 139, 250, 0.14)', bd: 'rgba(167, 139, 250, 0.36)', fg: '#c4b5fd', glow: 'rgba(167, 139, 250, 0.22)' },
+  { bg: 'rgba(251, 113, 133, 0.14)', bd: 'rgba(251, 113, 133, 0.36)', fg: '#fda4af', glow: 'rgba(251, 113, 133, 0.22)' },
+  { bg: 'rgba(45, 212, 191, 0.13)',  bd: 'rgba(45, 212, 191, 0.34)',  fg: '#5eead4', glow: 'rgba(45, 212, 191, 0.20)' },
+  { bg: 'rgba(251, 191, 36, 0.13)',  bd: 'rgba(251, 191, 36, 0.34)',  fg: '#fcd34d', glow: 'rgba(251, 191, 36, 0.20)' },
+  { bg: 'rgba(232, 121, 249, 0.13)', bd: 'rgba(232, 121, 249, 0.34)', fg: '#f0abfc', glow: 'rgba(232, 121, 249, 0.20)' },
+  { bg: 'rgba(251, 146, 60, 0.14)',  bd: 'rgba(251, 146, 60, 0.36)',  fg: '#fdba74', glow: 'rgba(251, 146, 60, 0.22)' },
+  { bg: 'rgba(96, 165, 250, 0.14)',  bd: 'rgba(96, 165, 250, 0.36)',  fg: '#93c5fd', glow: 'rgba(96, 165, 250, 0.22)' },
+  { bg: 'rgba(163, 230, 53, 0.12)',  bd: 'rgba(163, 230, 53, 0.32)',  fg: '#bef264', glow: 'rgba(163, 230, 53, 0.18)' },
+  { bg: 'rgba(192, 132, 252, 0.13)', bd: 'rgba(192, 132, 252, 0.34)', fg: '#d8b4fe', glow: 'rgba(192, 132, 252, 0.20)' },
+  { bg: 'rgba(244, 63, 94, 0.16)',   bd: 'rgba(244, 63, 94, 0.42)',   fg: '#fecdd3', glow: 'rgba(244, 63, 94, 0.28)' },
+];
+
+function getHotkeyPresets() {
+  const t = L();
+  return [
+    { key: 'HOME',      label: t.hotkeyHomeRec },
+    { key: 'END',       label: 'END' },
+    { key: 'PAGE_UP',   label: 'PgUp' },
+    { key: 'PAGE_DOWN', label: 'PgDn' },
+    { key: 'BACKSLASH', label: '\\' },
+    { key: 'GRAVE',     label: '`' },
+    { key: 'PAUSE',     label: 'PAUSE' },
+    { key: 'NONE',      label: t.btnDisable },
+  ];
+}
+
+const GAME_CONFLICT_KEYS = new Set([
+  'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','INSERT'
+]);
+
+function getPalette(tag, name) {
+  const s = ((tag || '') + ' ' + (name || '')).toLowerCase();
+  if (s.startsWith('sl') || s.includes('satellite')) return TABLE_PALETTE[0];
+  if (s.startsWith('st') || s.includes('stella')) return TABLE_PALETTE[1];
+  if (s.startsWith('★★') || s.includes('overjoy')) return TABLE_PALETTE[10];
+  if (s.startsWith('★') || s.includes('第1発狂')) return TABLE_PALETTE[2];
+  if (s.startsWith('▼') || s.includes('第2発狂')) return TABLE_PALETTE[5];
+  if (s.startsWith('ln') || s.includes('luminous')) return TABLE_PALETTE[3];
+  if (s.startsWith('☆') || s.startsWith('▽') || s.includes('通常')) return TABLE_PALETTE[4];
+  if (s.includes('皿') || s.includes('◎')) return TABLE_PALETTE[6];
+  if (s.startsWith('sn') || s.includes('supernova')) return TABLE_PALETTE[7];
+  if (s.startsWith('so') || s.includes('solar')) return TABLE_PALETTE[8];
+  if (s.startsWith('dl') || s.includes('delay')) return TABLE_PALETTE[9];
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return TABLE_PALETTE[Math.abs(h) % TABLE_PALETTE.length];
+}
+
+function emblemStyle(pal) {
+  return 'background:' + pal.bg + ';border:1px solid ' + pal.bd + ';color:' + pal.fg;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function fmtBadge(tag, lvl) {
+  const t = String(tag || '').trim(), l = String(lvl || '').trim();
+  if (!t) return l;
+  if (!l) return t.length > 5 ? t.slice(0, 4) : t;
+  if (l.startsWith(t)) return l;
+  if (t.length > 4) return l;
+  return t + l;
+}
+function fmtEmblem(tag, name) {
+  const t = String(tag || '').trim();
+  if (t && t.length <= 4) return t;
+  const s = (t || String(name || '?')).replace(/難易度表|\(仮\)|（仮）|\s+/g, '');
+  return (s || '?').slice(0, 3);
+}
+function fmtSec(sec) {
+  const n = Math.max(0, Math.round(Number(sec) || 0));
+  return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+}
+function fmtTime(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function fmtClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+function uiSwitch(on, actionAttr) {
+  return '<button type="button" ' + actionAttr + ' data-on="' + (on ? 'true' : 'false') + '" class="pill-switch" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"><span class="knob"></span></button>';
+}
+function getCleanObsUrl() {
+  const cfg = (state && state.config) || {};
+  const port = cfg.port || 2626;
+  const raw = (state && state.obsOverlayUrl) || ('http://127.0.0.1:' + port + '/overlay');
+  return raw.split('?')[0];
+}
+function mapKeyboardEventToGdxToken(e) {
+  const code = e.code || '';
+  if (!code) return null;
+  if (/^(Shift|Control|Alt|Meta|OS)(Left|Right)?$/.test(code) || code === 'CapsLock' || code === 'NumLock') {
+    return null;
+  }
+  if (/^F([1-9]|1[0-9]|2[0-4])$/.test(code)) return code;
+  if (/^Key([A-Z])$/.test(code)) return code.slice(3);
+  if (/^Digit([0-9])$/.test(code)) return 'NUM_' + code.slice(5);
+  if (/^Numpad([0-9])$/.test(code)) return 'NUMPAD_' + code.slice(6);
+  const map = {
+    Home: 'HOME',
+    End: 'END',
+    PageUp: 'PAGE_UP',
+    PageDown: 'PAGE_DOWN',
+    Insert: 'INSERT',
+    Delete: 'DELETE',
+    Backspace: 'BACKSPACE',
+    Backslash: 'BACKSLASH',
+    Backquote: 'GRAVE',
+    Pause: 'PAUSE',
+    ScrollLock: 'SCROLL_LOCK',
+    PrintScreen: 'PRINT_SCREEN',
+    Tab: 'TAB',
+    Space: 'SPACE',
+    Minus: 'MINUS',
+    Equal: 'EQUALS',
+    BracketLeft: 'LEFT_BRACKET',
+    BracketRight: 'RIGHT_BRACKET',
+    Semicolon: 'SEMICOLON',
+    Quote: 'APOSTROPHE',
+    Comma: 'COMMA',
+    Period: 'PERIOD',
+    Slash: 'SLASH',
+    ArrowUp: 'UP',
+    ArrowDown: 'DOWN',
+    ArrowLeft: 'LEFT',
+    ArrowRight: 'RIGHT',
+    NumpadMultiply: 'NUMPAD_MULTIPLY',
+    NumpadAdd: 'NUMPAD_ADD',
+    NumpadSubtract: 'NUMPAD_SUBTRACT',
+    NumpadDivide: 'NUMPAD_DIVIDE',
+    NumpadDecimal: 'NUMPAD_DOT',
+  };
+  return map[code] || null;
+}
+
+let pinCode = '';
+try { pinCode = sessionStorage.getItem('raja_admin_pin') || ''; } catch (_) {}
+const qpPin = ADMIN_PARAMS.get('pin');
+if (qpPin) {
+  pinCode = qpPin;
+  try { sessionStorage.setItem('raja_admin_pin', pinCode); } catch (_) {}
+}
+
+let state = null;
+let adminClockOffsetMs = 0;
+let activeTab = 'queue';
+let queueFilter = 'all';
+let tableFilter = '';
+let confirmClear = false;
+let showSecret = false;
+let presetKey = 'custom';
+let recordingHotkey = false;
+let lastTimerWasActive = false;
+let toastTimer = null;
+let testerTimer = null;
+let sseEs = null;
+let sseRetryTimer = null;
+
+function showToast(msg, isErr) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+}
+
+function copyText(txt, okMsg) {
+  if (!txt) { showToast(L().toastCopyEmpty, true); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg, false)).catch(() => fallbackCopy(txt, okMsg));
+  } else {
+    fallbackCopy(txt, okMsg);
+  }
+}
+function fallbackCopy(txt, okMsg) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch (_) {}
+  showToast(okMsg, false);
+}
+
+async function apiPost(path, body) {
+  try {
+    const headers = { 'Content-Type': 'application/json', 'X-Lang': uiLang };
+    if (pinCode) headers['X-Admin-Pin'] = pinCode;
+    const resp = await fetch('/api/admin' + path, {
+      method: 'POST', headers, body: JSON.stringify(body || {})
+    });
+    if (resp.status === 401) {
+      document.getElementById('pin-modal').classList.remove('hidden');
+      return { ok: false, error: L().pinAuthFail };
+    }
+    return await resp.json();
+  } catch (_) {
+    return { ok: false, error: L().toastActionFailed };
+  }
+}
+
+async function loadState() {
+  try {
+    const headers = { 'X-Lang': uiLang };
+    if (pinCode) headers['X-Admin-Pin'] = pinCode;
+    const resp = await fetch('/api/state', { headers });
+    const data = await resp.json();
+    if (data.authRequired) {
+      document.getElementById('pin-modal').classList.remove('hidden');
+      return;
+    }
+    document.getElementById('pin-modal').classList.add('hidden');
+    state = data;
+    if (data && data.serverNowMs) adminClockOffsetMs = data.serverNowMs - Date.now();
+    syncLangFromState(state);
+    renderAll();
+  } catch (_) {}
+}
+
+async function saveConfigPatch(patch, toastMsg) {
+  if (!state) return false;
+  const res = await apiPost('/config', patch);
+  if (res.ok && res.state) {
+    if (patch && Object.prototype.hasOwnProperty.call(patch, 'lanPin')) {
+      pinCode = String(res.state.config && res.state.config.lanPin || '');
+      try { sessionStorage.setItem('raja_admin_pin', pinCode); } catch (_) {}
+    }
+    state = res.state;
+    if (state.serverNowMs) adminClockOffsetMs = state.serverNowMs - Date.now();
+    syncLangFromState(state);
+    renderAll();
+    if (toastMsg) showToast(toastMsg, false);
+    return true;
+  } else if (res.error) {
+    showToast(res.error, true);
+  }
+  return false;
+}
+
+function getEnabledTableCount() {
+  if (!state) return 0;
+  const tr = (state.config && state.config.tableRanges) || {};
+  return (state.tables || []).filter(t => !tr[t.key] || tr[t.key].enabled !== false).length;
+}
+
+function renderHeader() {
+  if (!state) return;
+  const t = L();
+  const cfg = state.config || {};
+  const pill = document.getElementById('hdr-relay-pill');
+  const online = !!state.workerConnected;
+  pill.className = 'relay-pill desk-only ' + (online ? 'online' : 'reconn');
+  pill.innerHTML = '<span class="relay-dot"></span><span>' + (online ? esc(t.cfOnline) : esc(state.workerStatusText || t.connecting)) + '</span>';
+
+  const modes = (cfg.keyModes || [7]).map(m => (MODE_OPTIONS.find(o => o.id === m)?.label) || (m === 25 ? '24K' : m === 50 ? '48K' : (m + 'K'))).join('/');
+  const openCnt = getEnabledTableCount();
+  const totalTbl = (state.tables || []).length;
+  const lenTxt = cfg.lengthMaxSec > 0 ? ('≤ ' + fmtSec(cfg.lengthMaxSec)) : t.unlimitedShort;
+  const qLen = (state.queue || []).length;
+  document.getElementById('hdr-rule-summary').textContent =
+    t.hdrSummary(modes, openCnt, totalTbl, lenTxt, qLen, cfg.maxQueueSize || '∞');
+
+  document.getElementById('btn-open-viewer').href = safeHttpHref(state.publicViewerUrl);
+  document.getElementById('preset-select').value = presetKey;
+}
+
+function syncResponsivePanels() {
+  const colMain = document.getElementById('col-main');
+  const side = document.getElementById('right-sidebar');
+  if (activeTab === 'room') {
+    colMain.classList.add('mob-hide');
+    side.classList.remove('mob-hide');
+  } else {
+    colMain.classList.remove('mob-hide');
+    side.classList.add('mob-hide');
+  }
+}
+
+function renderTabs() {
+  if (!state) return;
+  const t = L();
+  const cfg = state.config || {};
+  const qLen = (state.queue || []).length;
+  const openCnt = getEnabledTableCount();
+  const totalTbl = (state.tables || []).length;
+  const blCnt = (state.blacklist || []).length + (cfg.songBlacklist || []).length;
+  const deskActive = activeTab === 'room' ? 'queue' : activeTab;
+
+  const deskTabs = [
+    { id: 'queue',   label: t.tabQueue,     icon: ICONS.list,   badge: String(qLen) },
+    { id: 'tables',  label: t.tabTables,    icon: ICONS.table,  badge: openCnt + '/' + totalTbl },
+    { id: 'rules',   label: t.tabRules,     icon: ICONS.shield, badge: '' },
+    { id: 'obs',     label: t.tabObs,       icon: ICONS.tv,     badge: (cfg.obsResolution || '720p').toUpperCase() },
+    { id: 'network', label: t.tabBlacklist, icon: ICONS.globe,  badge: blCnt ? String(blCnt) : '' },
+  ];
+  document.getElementById('host-tabs').innerHTML = deskTabs.map(tb =>
+    '<button type="button" data-tab="' + tb.id + '" class="seg-btn' + (deskActive === tb.id ? ' active' : '') + '">' +
+      '<span style="display:inline-flex">' + tb.icon + '</span><span>' + esc(tb.label) + '</span>' +
+      (tb.badge ? '<span class="seg-badge tabular-nums">' + esc(tb.badge) + '</span>' : '') +
+    '</button>'
+  ).join('');
+
+  const mobTabs = [
+    { id: 'queue',   label: t.mobQueue(qLen), icon: ICONS.list },
+    { id: 'tables',  label: t.mobTables,      icon: ICONS.table },
+    { id: 'rules',   label: t.mobRules,       icon: ICONS.shield },
+    { id: 'obs',     label: t.mobObs,         icon: ICONS.tv },
+    { id: 'network', label: t.mobBlacklist,   icon: ICONS.globe },
+    { id: 'room',    label: t.mobRoom,        icon: ICONS.qr },
+  ];
+  document.getElementById('mobile-bottom-tabs').innerHTML = mobTabs.map(tb =>
+    '<button type="button" data-tab="' + tb.id + '" class="mob-tile' + (activeTab === tb.id ? ' active' : '') + '">' +
+      '<span style="display:inline-flex">' + tb.icon + '</span><span>' + esc(tb.label) + '</span>' +
+    '</button>'
+  ).join('');
+}
+
+function getIntakeTimerBadge() {
+  const t = L();
+  if (!state) return { text: t.timerOff, color: 'var(--ink-muted)', active: false };
+  const closeAt = Number(state.intakeCloseAtMs || 0);
+  if (closeAt <= 0) return { text: t.timerOff, color: 'var(--ink-muted)', active: false };
+  const remSec = Math.ceil((closeAt - (Date.now() + adminClockOffsetMs)) / 1000);
+  if (remSec <= 0) return { text: t.timerClosed, color: 'var(--danger)', active: false };
+  return { text: t.timerRem(fmtClock(remSec)), color: remSec <= 60 ? 'var(--warn)' : 'var(--accent)', active: true };
+}
+
+function renderRightSidebar() {
+  if (!state) return;
+  const t = L();
+  const cfg = state.config || {};
+  const open = cfg.roomOpen !== false;
+  const folder = cfg.folderName || '[REQUEST]';
+  const menuKey = cfg.inGameMenuKey || 'HOME';
+  const cfgLang = String(cfg.language || 'auto').toLowerCase();
+  const pubUrl = state.publicViewerUrl || '';
+  const obsUrl = getCleanObsUrl();
+  const lanUrl = state.lanAdminUrl || ('http://127.0.0.1:' + (cfg.port || 2626) + '/admin');
+  const tBadge = getIntakeTimerBadge();
+  lastTimerWasActive = tBadge.active;
+  const sLim = Number(state.sessionRequestLimit || 0);
+  const sCnt = Number(state.sessionRequestCount || 0);
+
+  document.getElementById('right-sidebar').innerHTML =
+    /* ── Card 1: Session & Intake Control (Zero Card-Ception!) ── */
+    '<div class="card">' +
+      '<div class="status-hero ' + (open ? 'open' : 'closed') + '">' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+          '<span class="status-led"></span>' +
+          '<div style="min-width:0">' +
+            '<div class="card-title">' + esc(open ? t.roomOpenTitle : t.roomClosedTitle) + '</div>' +
+            '<div style="font-size:11.5px;margin-top:1px;color:' + (open ? 'var(--ok)' : 'var(--danger)') + '">' +
+              esc(open ? t.roomOpenSub : t.roomClosedSub) +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        uiSwitch(open, 'data-action="toggle-room-open"') +
+      '</div>' +
+
+      '<div class="rail-section">' +
+        '<div class="side-kv">' +
+          '<div><div class="eyebrow">INTAKE TIMER</div><div style="font-size:12.5px;font-weight:600;margin-top:2px;display:inline-flex;align-items:center;gap:5px">' + ICONS.clock + ' ' + esc(t.intakeTimerTitle) + '</div></div>' +
+          '<span data-intake-clock="1" class="mono tabular-nums" style="font-size:12.5px;font-weight:700;color:' + tBadge.color + '">' + esc(tBadge.text) + '</span>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px">' +
+          [5, 10, 15, 30].map(m => '<button type="button" data-timer-min="' + m + '" class="mini-chip-btn">' + esc(t.minUnit(m)) + '</button>').join('') +
+          (tBadge.active ? '<button type="button" data-timer-add="5" class="mini-chip-btn">' + esc(t.addMinUnit(5)) + '</button><button type="button" data-timer-clear="1" class="mini-chip-btn danger">' + esc(t.btnStop) + '</button>' : '') +
+        '</div>' +
+        '<div style="display:flex;gap:6px">' +
+          '<input data-custom-timer-in="1" type="number" min="1" max="720" placeholder="' + esc(t.customMinPlaceholder) + '" class="input-box mono" style="flex:1;min-width:0;height:30px" />' +
+          '<button type="button" data-action="start-custom-timer" class="btn-rect primary" style="height:30px">' + esc(t.btnStartTimer) + '</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="rail-section">' +
+        '<div class="side-kv">' +
+          '<div><div class="eyebrow">SESSION CAP</div><div style="font-size:12.5px;font-weight:600;margin-top:2px">' + esc(t.sessionCapTitle) + '</div></div>' +
+          '<span class="mono tabular-nums" style="font-size:12px;font-weight:700;color:' + (sLim > 0 ? (sCnt >= sLim ? 'var(--danger)' : 'var(--accent)') : 'var(--ink-muted)') + '">' + esc(sLim > 0 ? t.capTaken(sCnt, sLim) : t.capUnlimited) + '</span>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px">' +
+          [5, 10, 15, 20, 0].map(n =>
+            '<button type="button" data-cap-set="' + n + '" class="mini-chip-btn' + (sLim === n && n > 0 ? ' active' : '') + '">' + esc(t.capChip(n)) + '</button>'
+          ).join('') +
+        '</div>' +
+        '<div style="display:flex;gap:6px">' +
+          '<input data-custom-cap-in="1" type="number" min="1" max="500" placeholder="' + esc(t.customCapPlaceholder) + '" value="' + (sLim > 0 ? sLim : '') + '" class="input-box mono" style="flex:1;min-width:0;height:30px" />' +
+          '<button type="button" data-action="apply-custom-cap" class="btn-rect primary" style="height:30px">' + esc(t.btnApplyCap) + '</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="rail-section">' +
+        '<div class="eyebrow">ROOM IDENTITY</div>' +
+        '<div>' +
+          '<label style="display:block;font-size:11.5px;color:var(--ink-secondary);margin-bottom:5px">' + esc(t.roomNameLabel) + '</label>' +
+          '<input type="text" maxlength="28" data-cfg-blur="roomName" value="' + esc(cfg.roomName || '') + '" placeholder="' + esc(state.roomName || '') + '" class="input-box" style="width:100%" />' +
+        '</div>' +
+        '<div class="side-kv" style="margin-top:2px">' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;color:var(--ink-secondary)">' + ICONS.lock + ' ' + esc(t.lanPinLabel) + '</span>' +
+          '<input type="text" maxlength="8" data-cfg-blur="lanPin" value="' + esc(cfg.lanPin || '') + '" class="input-box mono" style="width:82px;height:28px;text-align:center;font-weight:700;letter-spacing:0.16em" />' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    /* ── Card 2: Live Session QR Pass (118px Tight Border + quietZone=1) ── */
+    '<div class="card">' +
+      '<div class="card-head">' +
+        '<div><div class="eyebrow">LIVE SESSION PASS</div><div class="card-title" style="margin-top:2px">' + esc(t.qrCardTitle) + '</div></div>' +
+        '<span style="padding:2px 8px;border-radius:999px;background:var(--accent-soft);border:1px solid rgba(56,189,248,0.26);font-size:11px;font-weight:600;color:var(--accent)">' + esc(t.qrActivePill) + '</span>' +
+      '</div>' +
+      '<div class="qr-deck">' +
+        '<div class="qr-box">' + (state.qrSvgPublic || '') + '</div>' +
+        '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">' +
+          '<div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.45">' + esc(t.qrDesc) + '</div>' +
+          '<div class="url-chip mono truncate">' + esc(pubUrl) + '</div>' +
+          '<div style="display:flex;gap:6px">' +
+            '<button type="button" data-action="copy-viewer" class="btn-rect primary" style="flex:1">' + ICONS.copy + '<span>' + esc(t.btnCopyLink) + '</span></button>' +
+            '<button type="button" data-action="rotate-room" class="btn-rect" title="' + esc(t.rotateTitle) + '" aria-label="' + esc(t.rotateAria) + '">' + ICONS.refresh + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    /* ── Card 3: Beatoraja Bridge & OBS Dock ── */
+    '<div class="card">' +
+      '<div class="card-head">' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+          '<span style="color:var(--accent);display:inline-flex">' + ICONS.gamepad + '</span>' +
+          '<div><div class="eyebrow">BEATORAJA BRIDGE</div><div class="card-title" style="margin-top:1px">' + esc(t.bridgeTitle) + '</div></div>' +
+        '</div>' +
+        '<span style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:var(--ok-soft);border:1px solid var(--ok-border);font-size:11px;font-weight:600;color:var(--ok)"><span style="width:6px;height:6px;border-radius:99px;background:var(--ok)"></span>' + esc(t.agentRunning) + '</span>' +
+      '</div>' +
+      '<div class="kv-row">' +
+        '<span style="color:var(--ink-secondary);display:inline-flex;align-items:center;gap:6px">' + ICONS.folder + ' ' + esc(t.folderLabel) + '</span>' +
+        '<span class="mono" style="font-weight:700;color:var(--accent);padding:2px 7px;border-radius:6px;background:var(--accent-soft);border:1px solid rgba(56,189,248,0.25)">' + esc(folder) + '</span>' +
+      '</div>' +
+      '<div class="kv-row tabular-nums">' +
+        '<span style="color:var(--ink-secondary)">' + esc(t.syncedQueueLabel) + '</span>' +
+        '<span style="font-weight:600">' + esc(t.syncedQueueVal((state.queue || []).length)) + '</span>' +
+      '</div>' +
+      '<div class="kv-row">' +
+        '<span style="color:var(--ink-secondary)">' + esc(t.resultHookLabel) + '</span>' +
+        '<span style="font-weight:600;color:var(--ok)">' + esc(t.resultHookVal) + '</span>' +
+      '</div>' +
+      '<div class="kv-row">' +
+        '<span style="color:var(--ink-secondary);display:inline-flex;align-items:center;gap:6px">' + ICONS.keyboard + ' ' + esc(t.hotkeyRowLabel) + '</span>' +
+        '<div style="display:flex;align-items:center;gap:7px">' +
+          '<kbd class="keycap sm' + (menuKey === 'NONE' ? ' off' : '') + '">' + esc(menuKey === 'NONE' ? t.hotkeyDisabledBadge : menuKey) + '</kbd>' +
+          '<button type="button" data-action="goto-hotkey" class="mini-chip-btn">' + esc(t.btnEdit) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="kv-row">' +
+        '<span style="color:var(--ink-secondary);display:inline-flex;align-items:center;gap:6px">' + ICONS.globe + ' ' + esc(t.langRowLabel) + '</span>' +
+        '<select data-cfg-lang-sel="1" class="select-box" style="height:28px;font-size:11.5px;padding:0 8px">' +
+          '<option value="auto"' + (cfgLang === 'auto' ? ' selected' : '') + '>' + esc(t.langAutoOpt) + '</option>' +
+          '<option value="ja"' + (cfgLang === 'ja' ? ' selected' : '') + '>日本語</option>' +
+          '<option value="en"' + (cfgLang === 'en' ? ' selected' : '') + '>English</option>' +
+          '<option value="zh"' + (cfgLang === 'zh' ? ' selected' : '') + '>简体中文</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="rail-section">' +
+        '<div class="side-kv">' +
+          '<span style="font-weight:600">' + esc(t.obsUrlTitle) + '</span>' +
+          '<span class="mono" style="font-size:11px;color:var(--ok)">:' + (cfg.port || 2626) + ' · ' + esc((cfg.obsResolution || '720p').toUpperCase()) + '</span>' +
+        '</div>' +
+        '<div class="url-chip mono truncate">' + esc(obsUrl) + '</div>' +
+        '<div class="side-kv">' +
+          '<span class="truncate mono" style="font-size:11px;color:var(--ink-muted)" title="' + esc(lanUrl) + '">' + esc(t.lanPrefix) + esc(lanUrl) + '</span>' +
+          '<button type="button" data-action="copy-obs" class="btn-rect" style="flex-shrink:0">' + ICONS.copy + '<span>' + esc(t.btnCopyObs) + '</span></button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderQueueTab() {
+  const t = L();
+  const q = state.queue || [];
+  const hist = state.history || [];
+  const folder = (state.config && state.config.folderName) || '[REQUEST]';
+
+  const qCards = q.map((item, idx) => {
+    const badge = item.levelBadge || fmtBadge(item.tableTag, item.tableLevel);
+    const pal = getPalette(item.tableTag || badge, '');
+    const isFirst = idx === 0;
+    return '<div class="q-row divide-row' + (isFirst ? ' is-first' : '') + '">' +
+      '<div class="q-left">' +
+        '<div class="emblem" style="' + emblemStyle(pal) + '">' + esc(badge || 'BMS') + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">' +
+            '<span class="q-idx mono tabular-nums">#' + String(idx + 1).padStart(2, '0') + '</span>' +
+            '<span class="q-title truncate">' + esc(item.title) + '</span>' +
+          '</div>' +
+          '<div class="q-meta tabular-nums">' +
+            '<span>' + esc(t.requesterPrefix) + '<strong style="color:var(--ink-primary)">' + esc(item.requesterName || t.viewerFallback) + '</strong>' + (item.fingerprintHash ? (' <span class="mono" style="color:var(--ink-muted)">(' + esc(item.fingerprintHash.slice(0, 10)) + ')</span>') : '') + '</span>' +
+            (item.notes ? '<span>·</span><span class="mono">' + item.notes.toLocaleString() + ' notes</span>' : '') +
+            (item.lengthSec ? '<span>·</span><span class="mono">' + fmtSec(item.lengthSec) + '</span>' : '') +
+            (item.createdAt ? '<span>·</span><span class="mono">' + fmtTime(item.createdAt) + '</span>' : '') +
+          '</div>' +
+          (item.note ? '<div class="q-note">“' + esc(item.note) + '”</div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="q-actions">' +
+        (isFirst
+          ? '<span class="badge-first">' + esc(t.badgeFirst) + '</span>'
+          : '<button type="button" data-q-pin="' + esc(item.id) + '" class="pill-btn sm">' + ICONS.arrowUp + '<span>' + esc(t.btnPin) + '</span></button>') +
+        '<button type="button" data-q-del="' + esc(item.id) + '" class="pill-btn sm danger">' + ICONS.trash + '<span>' + esc(t.btnRemove) + '</span></button>' +
+        '<button type="button" data-q-ban="' + esc(item.id) + '" class="icon-btn" title="' + esc(t.banTitle) + '" aria-label="' + esc(t.banAria) + '">' + ICONS.ban + '</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  return '<div class="card q-filter-bar">' +
+    '<div style="display:flex;gap:6px">' +
+      '<button type="button" data-qfilter="all" class="pill-btn sm' + (queueFilter === 'all' ? ' active-inv' : '') + '">' + esc(t.qFilterAll(q.length)) + '</button>' +
+      '<button type="button" data-qfilter="history" class="pill-btn sm' + (queueFilter === 'history' ? ' active-inv' : '') + '">' + esc(t.qFilterHist(hist.length)) + '</button>' +
+    '</div>' +
+    '<div style="display:flex;gap:6px">' +
+      (q.length > 0 ? (confirmClear
+        ? '<button type="button" data-action="clear-confirm" class="pill-btn sm danger-solid">' + esc(t.btnClearConfirm) + '</button><button type="button" data-action="clear-cancel" class="pill-btn sm">' + esc(t.btnCancel) + '</button>'
+        : '<button type="button" data-action="clear-ask" class="pill-btn sm danger">' + esc(t.btnClearAsk) + '</button>') : '') +
+    '</div>' +
+  '</div>' +
+  (queueFilter !== 'history' ? (
+    '<div class="card">' +
+      '<div class="card-head">' +
+        '<div><div class="eyebrow">LIVE QUEUE</div><div style="font-size:12px;color:var(--ink-secondary);margin-top:2px">' + t.queueCardDesc('<code class="mono" style="color:var(--accent);font-weight:600">' + esc(folder) + '</code>') + '</div></div>' +
+        '<span class="mono tabular-nums" style="font-size:12px;font-weight:600;color:var(--ink-secondary)">' + esc(t.queueCountVal(q.length)) + '</span>' +
+      '</div>' +
+      (q.length === 0
+        ? '<div style="padding:40px 20px;text-align:center;font-size:12.5px;color:var(--ink-muted)">' + esc(t.queueEmpty) + '</div>'
+        : '<div>' + qCards + '</div>') +
+    '</div>'
+  ) : '') +
+  '<div class="card">' +
+    '<div class="card-head">' +
+      '<div><div class="eyebrow">RECENT RESULTS</div><div style="font-size:12px;color:var(--ink-secondary);margin-top:2px">' + esc(t.recentDesc) + '</div></div>' +
+      '<span class="mono tabular-nums" style="font-size:12px;color:var(--ink-muted)">' + esc(t.recentCount(hist.length)) + '</span>' +
+    '</div>' +
+    (hist.length === 0
+      ? '<div style="padding:28px 20px;text-align:center;font-size:12px;color:var(--ink-muted)">' + esc(t.recentEmpty) + '</div>'
+      : hist.slice(0, 10).map(h => {
+          const cl = CLEAR_INFO[h.clear] || CLEAR_INFO[5];
+          const clText = h.clear === 0 ? t.noPlay : cl.text;
+          const lampStyle = 'background:' + cl.bar + ';' + (cl.glow ? ('box-shadow:' + cl.glow + ';') : '');
+          return '<div class="hist-row divide-row">' +
+            '<span class="hist-lamp" style="' + lampStyle + '"></span>' +
+            '<div style="min-width:0">' +
+              '<div style="font-weight:550;color:var(--ink-primary)" class="truncate">' + esc(h.title) + '</div>' +
+              '<div style="color:var(--ink-muted);margin-top:2px">' + esc(t.recentBy(h.requesterName || t.hostPick)) + (h.finishedAt ? (' · <span class="mono">' + fmtTime(h.finishedAt) + '</span>') : '') + '</div>' +
+            '</div>' +
+            '<div class="mono tabular-nums" style="font-weight:700;flex-shrink:0;color:' + cl.color + ';text-shadow:' + (h.clear === 6 ? '0 0 10px rgba(248,250,252,0.45)' : 'none') + '">' + esc(clText) + (typeof h.minbp === 'number' && h.minbp >= 0 ? (' · BP ' + h.minbp) : '') + '</div>' +
+          '</div>';
+        }).join('')) +
+  '</div>';
+}
+
+function renderTablesTab() {
+  const t = L();
+  const cfg = state.config || {};
+  const modes = cfg.keyModes || [7];
+  const trMap = cfg.tableRanges || {};
+  const kw = tableFilter.trim().toLowerCase();
+  const tables = (state.tables || []).filter(tbl =>
+    !kw || (tbl.name + ' ' + tbl.tag + ' ' + (tbl.folders || []).map(f => f.name).join(' ')).toLowerCase().includes(kw)
+  );
+
+  return '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">KEY MODES &amp; LIBRARY</div><div class="card-title" style="margin-top:2px">' + esc(t.tblCard1Title) + '</div></div></div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.keyModesLabel) + '</div><div class="setting-sub">' + esc(t.keyModesSub) + '</div></div>' +
+      '<div class="setting-ctrl">' +
+        MODE_OPTIONS.map(m => {
+          const on = modes.includes(m.id);
+          return '<button type="button" data-mode="' + m.id + '" class="mode-key' + (on ? ' active' : '') + '"><span class="led"></span><span>' + m.label + '</span></button>';
+        }).join('') +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.outsideTablesLabel) + '</div><div class="setting-sub">' + esc(t.outsideTablesSub) + '</div></div>' +
+      uiSwitch(cfg.allowOutsideTables !== false, 'data-toggle-cfg="allowOutsideTables"') +
+    '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head">' +
+      '<div><div class="eyebrow">TABLE ACCESS</div><div class="card-title" style="margin-top:2px">' + esc(t.tblCard2Title) + '</div><div class="card-desc tabular-nums">' + esc(t.tblCard2Desc((state.tables || []).length, (state.totalSongs || 0).toLocaleString())) + '</div></div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button type="button" data-bulk-tables="1" class="pill-btn sm">' + esc(t.btnEnableAll) + '</button>' +
+        '<button type="button" data-bulk-tables="0" class="pill-btn sm">' + esc(t.btnDisableAll) + '</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="padding:10px 16px;border-bottom:1px solid var(--border-subtle);background:rgba(11,14,20,0.52)">' +
+      '<input type="text" data-table-filter="1" value="' + esc(tableFilter) + '" placeholder="' + esc(t.tblSearchPlaceholder) + '" class="input-box" style="width:100%" />' +
+    '</div>' +
+    '<div>' +
+      tables.map(tbl => {
+        const fs = tbl.folders || [];
+        const minOrd = fs.length ? fs[0].order : 0;
+        const maxOrd = fs.length ? fs[fs.length - 1].order : 0;
+        const r = trMap[tbl.key] || { enabled: true, minOrder: minOrd, maxOrder: maxOrd };
+        const en = r.enabled !== false;
+        const pal = getPalette(tbl.tag, tbl.name);
+        const totalSongs = fs.reduce((acc, f) => acc + (f.songCount || 0), 0);
+        const effMin = r.minOrder != null ? Math.max(minOrd, Math.min(maxOrd, r.minOrder)) : minOrd;
+        const effMax = r.maxOrder != null ? Math.max(effMin, Math.min(maxOrd, r.maxOrder)) : maxOrd;
+        const loIdx = Math.max(0, fs.findIndex(f => f.order >= effMin));
+        let hiIdx = fs.length - 1;
+        for (let i = fs.length - 1; i >= 0; i--) { if (fs[i].order <= effMax) { hiIdx = i; break; } }
+        const selMinOrder = fs.length ? fs[loIdx].order : minOrd;
+        const selMaxOrder = fs.length ? fs[hiIdx].order : maxOrd;
+        const leftPct = fs.length > 1 ? Math.round((loIdx / (fs.length - 1)) * 100) : 0;
+        const rightPct = fs.length > 1 ? Math.round((hiIdx / (fs.length - 1)) * 100) : 100;
+        const rangeHtml = fs.length
+          ? (' (<span class="mono">' + esc(fmtBadge(tbl.tag, fs[0].name)) + ' ~ ' + esc(fmtBadge(tbl.tag, fs[fs.length - 1].name)) + '</span>)')
+          : '';
+
+        return '<div class="tbl-row divide-row' + (en ? '' : ' off') + '">' +
+          '<div style="display:flex;align-items:center;gap:11px;min-width:0;flex:1">' +
+            '<div class="emblem sm" style="' + emblemStyle(pal) + '">' + esc(fmtEmblem(tbl.tag, tbl.name)) + '</div>' +
+            '<div style="min-width:0">' +
+              '<div style="font-size:13px;font-weight:600" class="truncate">' + esc(tbl.name) + '</div>' +
+              '<div class="tabular-nums" style="font-size:11.5px;color:var(--ink-secondary)">' +
+                t.tblMeta(fs.length, rangeHtml, totalSongs.toLocaleString()) +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+            (en && fs.length > 0 ? (
+              '<div class="tbl-range-box">' +
+                '<select data-tbl-min="' + esc(tbl.key) + '">' + fs.map(f => '<option value="' + f.order + '"' + (f.order === selMinOrder ? ' selected' : '') + '>' + esc(fmtBadge(tbl.tag, f.name)) + '</option>').join('') + '</select>' +
+                '<span style="font-size:11px;color:var(--ink-muted)">→</span>' +
+                '<select data-tbl-max="' + esc(tbl.key) + '">' + fs.map(f => '<option value="' + f.order + '"' + (f.order === selMaxOrder ? ' selected' : '') + '>' + esc(fmtBadge(tbl.tag, f.name)) + '</option>').join('') + '</select>' +
+              '</div>' +
+              '<div class="mini-bar desk-only"><div class="mini-bar-fill" style="left:' + leftPct + '%;right:' + (100 - rightPct) + '%"></div></div>'
+            ) : (!en ? '<span style="font-size:11.5px;color:var(--ink-muted)">' + esc(t.tblDisabled) + '</span>' : '')) +
+            uiSwitch(en, 'data-tbl-toggle="' + esc(tbl.key) + '"') +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>' +
+  '</div>';
+}
+
+function renderRulesTab() {
+  const t = L();
+  const cfg = state.config || {};
+  const menuKey = cfg.inGameMenuKey || 'HOME';
+  const cfgLang = String(cfg.language || 'auto').toLowerCase();
+  const lenPresets = [[180,'3:00'],[210,'3:30'],[240,'4:00'],[600,'10:00'],[0, t.unlimitedShort]];
+  const lnOpts = [['allow', t.lnAllow],['ban', t.lnBan],['only', t.lnOnly]];
+  const langOpts = [['auto', t.langAutoOpt],['ja','日本語'],['en','English'],['zh','简体中文']];
+
+  return '<div class="card hotkey-card" data-hotkey-card="1">' +
+    '<div class="card-head">' +
+      '<div>' +
+        '<div class="eyebrow">IN-GAME OVERLAY HOTKEY</div>' +
+        '<div class="card-title" style="margin-top:2px">' + esc(t.hotkeyCardTitle) + '</div>' +
+        '<div class="card-desc">' + esc(t.hotkeyCardDesc) + '</div>' +
+      '</div>' +
+      '<span class="mono" style="font-size:11px;padding:3px 8px;border-radius:6px;background:var(--bg-inset);border:1px solid var(--border-hairline);color:var(--ink-secondary)">' + esc(t.hotkeyDefaultChip) + '</span>' +
+    '</div>' +
+    '<div class="hotkey-stage">' +
+      '<div class="hotkey-preview">' +
+        '<kbd class="keycap lg' + (recordingHotkey ? ' listening' : (menuKey === 'NONE' ? ' off' : '')) + '" data-action="record-hotkey" data-hotkey-cap="1" style="cursor:pointer" title="' + esc(t.hotkeyCapTitle) + '">' +
+          esc(recordingHotkey ? 'PRESS...' : (menuKey === 'NONE' ? 'OFF' : menuKey)) +
+        '</kbd>' +
+        '<div style="min-width:0">' +
+          '<div style="font-size:13px;font-weight:600;color:' + (recordingHotkey ? 'var(--accent)' : 'var(--ink-primary)') + '">' +
+            esc(recordingHotkey ? t.hotkeyListening : (menuKey === 'NONE' ? t.hotkeyDisabledTitle : t.hotkeyCurrent(menuKey))) +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--ink-secondary);margin-top:3px">' +
+            esc(recordingHotkey
+              ? t.hotkeyListeningSub
+              : (GAME_CONFLICT_KEYS.has(menuKey) ? t.hotkeyConflictSub : t.hotkeyIdleSub)) +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:7px;flex-shrink:0">' +
+        '<button type="button" data-action="record-hotkey" class="btn-rect ' + (recordingHotkey ? 'listening' : 'primary') + '" style="height:34px;padding:0 14px">' +
+          ICONS.keyboard + '<span>' + esc(recordingHotkey ? t.btnListening : t.btnRecordKey) + '</span>' +
+        '</button>' +
+        (menuKey !== 'NONE' && !recordingHotkey ? '<button type="button" data-hotkey-set="NONE" class="btn-rect ghost" style="height:34px">' + esc(t.btnDisable) + '</button>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="hotkey-chips-row">' +
+      '<span class="eyebrow">CONFLICT-FREE PRESETS</span>' +
+      '<div class="hotkey-chip-group">' +
+        getHotkeyPresets().map(p =>
+          '<button type="button" data-hotkey-set="' + p.key + '" class="mini-chip-btn mono' + (!recordingHotkey && menuKey === p.key ? ' active' : '') + '">' + esc(p.label) + '</button>'
+        ).join('') +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.cfgLangLabel) + '</div><div class="setting-sub">' + esc(t.cfgLangSub) + '</div></div>' +
+      '<div class="seg-inline">' +
+        langOpts.map(([val, lbl]) =>
+          '<button type="button" data-cfg-lang-btn="' + val + '" class="seg-inline-btn' + (cfgLang === val ? ' active' : '') + '">' + esc(lbl) + '</button>'
+        ).join('') +
+      '</div>' +
+    '</div>' +
+    '<div class="hotkey-footnote">' + t.hotkeyFootnote + '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">CHART FILTERS</div><div class="card-title" style="margin-top:2px">' + esc(t.chartFiltersTitle) + '</div><div class="card-desc">' + esc(t.chartFiltersDesc) + '</div></div></div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.lnPolicyLabel) + '</div><div class="setting-sub">' + esc(t.lnPolicySub) + '</div></div>' +
+      '<div class="seg-inline">' +
+        lnOpts.map(([val, lbl]) =>
+          '<button type="button" data-cfg-btn="lnPolicy" data-cfg-val="' + val + '" class="seg-inline-btn' + ((cfg.lnPolicy || 'allow') === val ? ' active' : '') + '">' + esc(lbl) + '</button>'
+        ).join('') +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.mineLabel) + '</div><div class="setting-sub">' + esc(t.mineSub) + '</div></div>' +
+      uiSwitch(cfg.minePolicy !== 'ban', 'data-toggle-policy="minePolicy"') +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.soflanLabel) + '</div><div class="setting-sub">' + esc(t.soflanSub) + '</div></div>' +
+      uiSwitch(cfg.soflanPolicy !== 'ban', 'data-toggle-policy="soflanPolicy"') +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.bpmMaxLabel) + '</div><div class="setting-sub">' + esc(t.bpmMaxSub) + '</div></div>' +
+      '<input type="number" min="0" max="9999" data-cfg-num="bpmMax" value="' + (cfg.bpmMax || 0) + '" class="input-box input-num mono tabular-nums" />' +
+    '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">DURATION &amp; NOTES</div><div class="card-title" style="margin-top:2px">' + esc(t.durNotesTitle) + '</div><div class="card-desc">' + esc(t.durNotesDesc) + '</div></div></div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.lenMaxLabel) + '</div><div class="setting-sub tabular-nums">' + esc(cfg.lengthMaxSec > 0 ? t.lenMaxSubLim(fmtSec(cfg.lengthMaxSec), cfg.lengthMaxSec) : t.lenMaxSubOff) + '</div></div>' +
+      '<div class="setting-ctrl">' +
+        lenPresets.map(([sec, lbl]) => '<button type="button" data-len-preset="' + sec + '" class="mini-chip-btn mono' + (cfg.lengthMaxSec === sec ? ' active' : '') + '">' + esc(lbl) + '</button>').join('') +
+        '<input type="number" min="0" max="7200" data-cfg-num="lengthMaxSec" value="' + (cfg.lengthMaxSec || 0) + '" class="input-box input-num mono tabular-nums" style="height:28px" />' +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.notesRangeLabel) + '</div><div class="setting-sub tabular-nums">' + esc(t.notesRangeSub(cfg.notesMin || 0, cfg.notesMax || 99999)) + '</div></div>' +
+      '<div class="setting-ctrl">' +
+        '<input type="number" min="0" max="50000" data-cfg-num="notesMin" value="' + (cfg.notesMin || 0) + '" class="input-box input-num mono tabular-nums" />' +
+        '<span style="color:var(--ink-muted)">~</span>' +
+        '<input type="number" min="0" max="999999" data-cfg-num="notesMax" value="' + (cfg.notesMax || 99999) + '" class="input-box input-num mono tabular-nums" />' +
+      '</div>' +
+    '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">ANTI-SPAM &amp; QUEUE</div><div class="card-title" style="margin-top:2px">' + esc(t.antiSpamTitle) + '</div></div></div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.maxQueueLabel) + '</div><div class="setting-sub">' + esc(t.maxQueueSub) + '</div></div>' +
+      '<input type="number" min="1" max="200" data-cfg-num="maxQueueSize" value="' + (cfg.maxQueueSize || 20) + '" class="input-box input-num mono tabular-nums" />' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.maxPerUserLabel) + '</div><div class="setting-sub">' + esc(t.maxPerUserSub) + '</div></div>' +
+      '<select data-cfg-sel-num="maxPerUser" class="select-box">' +
+        [1,2,3,5,10].map(v => '<option value="' + v + '"' + (cfg.maxPerUser === v ? ' selected' : '') + '>' + esc(t.maxPerUserOpt(v)) + '</option>').join('') +
+      '</select>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.cooldownLabel) + '</div><div class="setting-sub">' + esc(t.cooldownSub) + '</div></div>' +
+      '<select data-cfg-sel-num="cooldownSec" class="select-box">' +
+        t.cooldownOpts.map(([v, lbl]) => '<option value="' + v + '"' + (cfg.cooldownSec === v ? ' selected' : '') + '>' + esc(lbl) + '</option>').join('') +
+      '</select>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.dupCooldownLabel) + '</div><div class="setting-sub">' + esc(t.dupCooldownSub) + '</div></div>' +
+      '<select data-cfg-sel-num="duplicateCooldownMin" class="select-box">' +
+        t.dupCooldownOpts.map(([v, lbl]) => '<option value="' + v + '"' + (cfg.duplicateCooldownMin === v ? ' selected' : '') + '>' + esc(lbl) + '</option>').join('') +
+      '</select>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.autoRemoveLabel) + '</div><div class="setting-sub">' + esc(t.autoRemoveSub) + '</div></div>' +
+      uiSwitch(cfg.autoRemoveOnFinish !== false, 'data-toggle-cfg="autoRemoveOnFinish"') +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.removeOnClearLabel) + '</div><div class="setting-sub">' + esc(t.removeOnClearSub) + '</div></div>' +
+      uiSwitch(!!cfg.removeOnlyOnClear, 'data-toggle-cfg="removeOnlyOnClear"') +
+    '</div>' +
+  '</div>';
+}
+
+function renderObsTab() {
+  const t = L();
+  const cfg = state.config || {};
+  const baseObsUrl = getCleanObsUrl();
+  const curRes = cfg.obsResolution || '720p';
+  const curStyle = cfg.defaultOverlayStyle || 'v1';
+  const curMode = cfg.obsOverlayMode || 'all';
+  const qrSize = cfg.obsQrSize || 180;
+  const scale = cfg.obsScale || 100;
+  const opacity = cfg.obsOpacity != null ? cfg.obsOpacity : 82;
+  const maxQ = cfg.obsMaxQueueItems || 4;
+  const recSize = curRes === '1080p' ? '720 × 1080' : curRes === 'compact' ? '380 × 560' : '540 × 720';
+
+  const resPresets = [
+    { id: '1080p',   title: t.obsRes1080Title,    dim: '720 × 1080', desc: t.obsRes1080Desc,    qr: 240 },
+    { id: '720p',    title: t.obsRes720Title,     dim: '540 × 720',  desc: t.obsRes720Desc,     qr: 180 },
+    { id: 'compact', title: t.obsResCompactTitle, dim: '380 × 560',  desc: t.obsResCompactDesc, qr: 132 },
+  ];
+
+  const miniQr = '<div class="pv-qr"><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i></div>';
+  const styleThumbs = {
+    v1: '<div class="style-preview pv-v1"><div class="pv-box-v1">' + miniQr + '<div class="pv-lines"><div class="pv-bar" style="width:76%;background:#38bdf8"></div><div class="pv-bar" style="width:92%;background:rgba(238,242,248,0.55)"></div><div class="pv-bar" style="width:58%;background:rgba(154,166,188,0.35)"></div></div></div></div>',
+    v2: '<div class="style-preview pv-v2"><div class="pv-box-v2"><div class="pv-pill-v2"><span style="width:12px;height:6px;border-radius:2px;background:#38bdf8"></span><span style="flex:1;height:4px;border-radius:99px;background:rgba(238,242,248,0.8)"></span></div><div class="pv-pill-v2"><span style="width:12px;height:6px;border-radius:2px;background:#a78bfa"></span><span style="width:65%;height:4px;border-radius:99px;background:rgba(238,242,248,0.55)"></span></div></div></div>',
+    v3: '<div class="style-preview pv-v3"><div class="pv-box-v3">' + miniQr + '<div class="pv-lines"><div class="pv-bar" style="width:72%;background:#0284c7"></div><div class="pv-bar" style="width:90%;background:rgba(15,23,42,0.55)"></div><div class="pv-bar" style="width:54%;background:rgba(15,23,42,0.28)"></div></div></div></div>',
+  };
+
+  const styles = [
+    { id: 'v1', title: t.obsV1Title, desc: t.obsV1Desc },
+    { id: 'v2', title: t.obsV2Title, desc: t.obsV2Desc },
+    { id: 'v3', title: t.obsV3Title, desc: t.obsV3Desc },
+  ];
+  const modes = [
+    { id: 'all',   title: t.obsModeAllTitle,   desc: t.obsModeAllDesc },
+    { id: 'queue', title: t.obsModeQueueTitle, desc: t.obsModeQueueDesc },
+    { id: 'qr',    title: t.obsModeQrTitle,    desc: t.obsModeQrDesc },
+  ];
+
+  return '<div class="card">' +
+    '<div class="card-head">' +
+      '<div>' +
+        '<div class="eyebrow">OBS BROWSER SOURCE</div>' +
+        '<div class="card-title" style="margin-top:2px">' + esc(t.obsCardTitle) + '</div>' +
+        '<div class="card-desc">' + t.obsCardDesc('<strong class="mono" style="color:var(--accent)">' + recSize + '</strong>') + '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<a href="' + esc(safeHttpHref(baseObsUrl)) + '" target="_blank" rel="noopener" class="btn-rect">' + ICONS.ext + '<span>' + esc(t.btnPreview) + '</span></a>' +
+        '<button type="button" data-action="copy-obs" class="btn-rect primary">' + ICONS.copy + '<span>' + esc(t.btnCopyForObs) + '</span></button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row" style="flex-wrap:wrap">' +
+      '<div class="url-chip mono truncate" style="flex:1 1 200px;min-width:0;color:var(--ink-primary)">' + esc(baseObsUrl) + '</div>' +
+      '<div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap">' +
+        '<button type="button" data-copy-url="' + esc(baseObsUrl + '?mode=qr') + '" class="mini-chip-btn">' + esc(t.chipQrOnly) + '</button>' +
+        '<button type="button" data-copy-url="' + esc(baseObsUrl + '?mode=queue') + '" class="mini-chip-btn">' + esc(t.chipQueueOnly) + '</button>' +
+      '</div>' +
+      '<div class="setting-sub" style="flex-basis:100%">' + esc(t.obsSplitHelp) + '</div>' +
+    '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">RESOLUTION PRESETS</div><div class="card-title" style="margin-top:2px">' + esc(t.obsResTitle) + '</div><div class="card-desc">' + esc(t.obsResDesc) + '</div></div></div>' +
+    '<div class="preset-cards">' +
+      resPresets.map(p =>
+        '<button type="button" data-obs-res="' + p.id + '" data-obs-qr="' + p.qr + '" class="preset-card' + (curRes === p.id ? ' active' : '') + '">' +
+          '<span class="preset-check">✓</span>' +
+          '<div style="font-size:13px;font-weight:650;color:var(--ink-primary)">' + esc(p.title) + '</div>' +
+          '<div class="mono tabular-nums" style="font-size:11.5px;font-weight:600;color:var(--accent)">' + esc(t.obsRecPrefix) + p.dim + '</div>' +
+          '<div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;line-height:1.4">' + esc(p.desc) + '</div>' +
+        '</button>'
+      ).join('') +
+    '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">VISUAL STYLE &amp; LAYOUT MODE</div><div class="card-title" style="margin-top:2px">' + esc(t.obsStyleModeTitle) + '</div></div></div>' +
+    '<div class="preset-cards">' +
+      styles.map(s =>
+        '<button type="button" data-obs-style="' + s.id + '" class="preset-card' + (curStyle === s.id ? ' active' : '') + '">' +
+          '<span class="preset-check">✓</span>' +
+          styleThumbs[s.id] +
+          '<div style="font-size:12.5px;font-weight:600;color:var(--ink-primary)">' + esc(s.title) + '</div>' +
+          '<div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.4">' + esc(s.desc) + '</div>' +
+        '</button>'
+      ).join('') +
+    '</div>' +
+    '<div class="preset-cards" style="border-top:1px solid var(--border-subtle)">' +
+      modes.map(m =>
+        '<button type="button" data-obs-mode="' + m.id + '" class="preset-card' + (curMode === m.id ? ' active' : '') + '">' +
+          '<span class="preset-check">✓</span>' +
+          '<div style="font-size:12.5px;font-weight:600;color:var(--ink-primary)">' + esc(m.title) + '</div>' +
+          '<div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.4">' + esc(m.desc) + '</div>' +
+        '</button>'
+      ).join('') +
+    '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">FINE TUNING</div><div class="card-title" style="margin-top:2px">' + esc(t.obsFineTitle) + '</div><div class="card-desc">' + esc(t.obsFineDesc) + '</div></div></div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.obsQrSizeLabel) + '</div><div class="setting-sub">' + esc(t.obsQrSizeSub) + '</div></div>' +
+      '<div class="range-wrap">' +
+        '<input type="range" min="100" max="320" step="8" data-obs-range="obsQrSize" value="' + qrSize + '" class="range-input" />' +
+        '<span data-range-val="obsQrSize" class="mono tabular-nums" style="width:52px;text-align:right;font-size:12px;font-weight:600;color:var(--accent)">' + qrSize + 'px</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.obsScaleLabel) + '</div><div class="setting-sub">' + esc(t.obsScaleSub) + '</div></div>' +
+      '<div class="range-wrap">' +
+        '<input type="range" min="75" max="160" step="5" data-obs-range="obsScale" value="' + scale + '" class="range-input" />' +
+        '<span data-range-val="obsScale" class="mono tabular-nums" style="width:52px;text-align:right;font-size:12px;font-weight:600;color:var(--accent)">' + scale + '%</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.obsOpacityLabel) + '</div><div class="setting-sub">' + esc(t.obsOpacitySub) + '</div></div>' +
+      '<div class="range-wrap">' +
+        '<input type="range" min="25" max="100" step="5" data-obs-range="obsOpacity" value="' + opacity + '" class="range-input" />' +
+        '<span data-range-val="obsOpacity" class="mono tabular-nums" style="width:52px;text-align:right;font-size:12px;font-weight:600;color:var(--accent)">' + opacity + '%</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.obsMaxQLabel) + '</div><div class="setting-sub">' + esc(t.obsMaxQSub) + '</div></div>' +
+      '<div style="display:flex;gap:6px">' +
+        [2, 4, 6, 8].map(n => '<button type="button" data-obs-maxq="' + n + '" class="mini-chip-btn mono' + (maxQ === n ? ' active' : '') + '">' + esc(t.obsMaxQChip(n)) + '</button>').join('') +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.obsShowTimerLabel) + '</div><div class="setting-sub">' + esc(t.obsShowTimerSub) + '</div></div>' +
+      uiSwitch(cfg.obsShowTimer !== false, 'data-toggle-cfg="obsShowTimer"') +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.obsShowLastLabel) + '</div><div class="setting-sub">' + esc(t.obsShowLastSub) + '</div></div>' +
+      uiSwitch(cfg.obsShowLastResult !== false, 'data-toggle-cfg="obsShowLastResult"') +
+    '</div>' +
+  '</div>';
+}
+
+function renderNetworkTab() {
+  const t = L();
+  const cfg = state.config || {};
+  const songBl = cfg.songBlacklist || [];
+  const userBl = state.blacklist || [];
+  const obsUrl = getCleanObsUrl();
+  const lanUrl = state.lanAdminUrl || ('http://127.0.0.1:' + (cfg.port || 2626) + '/admin');
+
+  return '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">BLACKLIST MODERATION</div><div class="card-title" style="margin-top:2px">' + esc(t.blCardTitle) + '</div></div></div>' +
+    '<div class="bl-grid">' +
+      '<div>' +
+        '<div style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px">' + esc(t.blSongLabel) + '</div>' +
+        '<div style="display:flex;gap:6px">' +
+          '<input data-bl-song-in="1" type="text" placeholder="' + esc(t.blSongPlaceholder) + '" class="input-box" style="flex:1;min-width:0" />' +
+          '<button type="button" data-action="add-bl-song" class="btn-rect primary">' + esc(t.btnAdd) + '</button>' +
+        '</div>' +
+        '<div class="chip-list">' +
+          (songBl.length === 0 ? '<span style="font-size:12px;color:var(--ink-muted)">' + esc(t.blSongEmpty) + '</span>' : songBl.map(kw =>
+            '<span class="bl-chip"><span>' + esc(kw) + '</span><button type="button" data-del-bl-song="' + esc(kw) + '" aria-label="' + esc(t.ariaRemove) + '">✕</button></span>'
+          ).join('')) +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px">' + esc(t.blUserLabel) + '</div>' +
+        '<div style="display:flex;gap:6px">' +
+          '<input data-bl-user-in="1" type="text" placeholder="' + esc(t.blUserPlaceholder) + '" class="input-box" style="flex:1;min-width:0" />' +
+          '<button type="button" data-action="add-bl-user" class="btn-rect primary">' + esc(t.btnBan) + '</button>' +
+        '</div>' +
+        '<div class="chip-list">' +
+          (userBl.length === 0 ? '<span style="font-size:12px;color:var(--ink-muted)">' + esc(t.blUserEmpty) + '</span>' : userBl.map(u =>
+            '<span class="bl-chip"><span>' + esc(u.nickname || t.viewerFallback) + '</span><code class="mono" style="color:var(--ink-muted);font-size:11px">' + esc((u.fingerprintHash || u.ipHash || '').slice(0, 12)) + '</code><button type="button" data-unban-fp="' + esc(u.fingerprintHash || '') + '" data-unban-ip="' + esc(u.ipHash || '') + '" aria-label="' + esc(t.ariaUnban) + '">✕</button></span>'
+          ).join('')) +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">CLOUDFLARE RELAY</div><div class="card-title" style="margin-top:2px">' + esc(t.relayCardTitle) + '</div><div class="card-desc">' + esc(t.relayCardDesc) + '</div></div></div>' +
+    '<div style="padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-bottom:1px solid var(--border-subtle);font-size:12px">' +
+      '<div style="grid-column:1/-1">' +
+        '<label style="display:block;color:var(--ink-secondary);margin-bottom:5px">' + esc(t.workerUrlLabel) + '</label>' +
+        '<input type="text" data-cfg-blur="workerPublicUrl" value="' + esc(cfg.workerPublicUrl || '') + '" class="input-box mono" style="width:100%" />' +
+      '</div>' +
+      '<div>' +
+        '<label style="display:block;color:var(--ink-secondary);margin-bottom:5px">' + esc(t.roomSlugLabel) + '</label>' +
+        '<div style="display:flex;gap:6px">' +
+          '<input type="text" readonly value="' + esc(state.roomSlug || '') + '" class="input-box mono" style="flex:1;min-width:0" />' +
+          '<button type="button" data-action="rotate-room" class="btn-rect">' + esc(t.btnRotate) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<label style="display:block;color:var(--ink-secondary);margin-bottom:5px">' + esc(t.secretLabel) + '</label>' +
+        '<div style="display:flex;gap:6px">' +
+          '<input type="' + (showSecret ? 'text' : 'password') + '" readonly value="' + esc(state.hostSecret || '') + '" class="input-box mono" style="flex:1;min-width:0" />' +
+          '<button type="button" data-action="toggle-secret" class="btn-rect">' + esc(showSecret ? t.btnHide : t.btnShow) + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.folderNameLabel) + '</div><div class="setting-sub">' + t.folderNameSub + '</div></div>' +
+      '<input type="text" maxlength="28" data-cfg-blur="folderName" value="' + esc(cfg.folderName || '[REQUEST]') + '" class="input-box mono" style="width:165px;text-align:center" />' +
+    '</div>' +
+  '</div>' +
+
+  '<div class="card">' +
+    '<div class="card-head"><div><div class="eyebrow">LOCAL NETWORK</div><div class="card-title" style="margin-top:2px">' + esc(t.localNetTitle) + '</div><div class="card-desc">' + esc(t.localNetDesc) + '</div></div></div>' +
+    '<div class="setting-row divide-row">' +
+      '<div style="min-width:0;flex:1"><div class="setting-label">' + esc(t.lanUrlLabel) + '</div><div class="mono truncate" style="font-size:12px;color:var(--ink-secondary);margin-top:3px">' + esc(lanUrl) + '</div></div>' +
+      '<button type="button" data-copy-url="' + esc(lanUrl) + '" class="btn-rect">' + ICONS.copy + '<span>' + esc(t.btnCopyLan) + '</span></button>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div style="min-width:0;flex:1"><div class="setting-label">' + esc(t.obsFixedLabel) + '</div><div class="mono truncate" style="font-size:12px;color:var(--ink-secondary);margin-top:3px">' + esc(obsUrl) + '</div></div>' +
+      '<button type="button" data-action="copy-obs" class="btn-rect primary">' + ICONS.copy + '<span>' + esc(t.btnCopyForObs) + '</span></button>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.netModeLabel) + '</div><div class="setting-sub">' + esc(t.netModeSub) + '</div></div>' +
+      '<select data-cfg-sel="obsOverlayMode" class="select-box">' +
+        '<option value="all"' + (cfg.obsOverlayMode === 'all' ? ' selected' : '') + '>' + esc(t.netModeAllOpt) + '</option>' +
+        '<option value="queue"' + (cfg.obsOverlayMode === 'queue' ? ' selected' : '') + '>' + esc(t.netModeQueueOpt) + '</option>' +
+        '<option value="qr"' + (cfg.obsOverlayMode === 'qr' ? ' selected' : '') + '>' + esc(t.netModeQrOpt) + '</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="setting-row divide-row">' +
+      '<div><div class="setting-label">' + esc(t.netStyleLabel) + '</div><div class="setting-sub">' + esc(t.netStyleSub) + '</div></div>' +
+      '<select data-cfg-sel="defaultOverlayStyle" class="select-box">' +
+        '<option value="v1"' + (cfg.defaultOverlayStyle === 'v1' ? ' selected' : '') + '>' + esc(t.netStyleV1Opt) + '</option>' +
+        '<option value="v2"' + (cfg.defaultOverlayStyle === 'v2' ? ' selected' : '') + '>' + esc(t.netStyleV2Opt) + '</option>' +
+        '<option value="v3"' + (cfg.defaultOverlayStyle === 'v3' ? ' selected' : '') + '>' + esc(t.netStyleV3Opt) + '</option>' +
+      '</select>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderTabContent() {
+  if (!state) return;
+  const el = document.getElementById('tab-content');
+  const t = activeTab === 'room' ? 'queue' : activeTab;
+  if (t === 'queue') el.innerHTML = renderQueueTab();
+  else if (t === 'tables') el.innerHTML = renderTablesTab();
+  else if (t === 'rules') el.innerHTML = renderRulesTab();
+  else if (t === 'obs') el.innerHTML = renderObsTab();
+  else el.innerHTML = renderNetworkTab();
+}
+
+function renderAll() {
+  syncResponsivePanels();
+  renderHeader();
+  renderTabs();
+  renderRightSidebar();
+  renderTabContent();
+}
+
+async function runTesterSearch() {
+  const t = L();
+  const q = document.getElementById('tester-search').value.trim();
+  const listEl = document.getElementById('tester-list');
+  const statsEl = document.getElementById('tester-stats');
+  listEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--ink-muted);font-size:12px">' + esc(t.testerLoading) + '</div>';
+  const res = await apiPost('/search', { query: q, limit: 35, lang: uiLang });
+  if (!res.ok) {
+    listEl.innerHTML = '<div style="padding:26px;text-align:center;color:var(--danger);font-size:12px">' + esc(res.error || t.testerErr) + '</div>';
+    return;
+  }
+  const items = res.items || [];
+  statsEl.textContent = t.testerStats(res.allowed || 0, res.blocked || 0);
+  if (!items.length) {
+    listEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--ink-muted);font-size:12px">' + esc(t.testerEmpty) + '</div>';
+    return;
+  }
+  listEl.innerHTML = items.map(it => {
+    const pal = getPalette(it.badge, '');
+    return '<div class="tester-row">' +
+      '<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">' +
+        '<div class="emblem sm" style="' + emblemStyle(pal) + '">' + esc(it.badge || 'BMS') + '</div>' +
+        '<div style="min-width:0">' +
+          '<div style="font-weight:550;color:var(--ink-primary)" class="truncate">' + esc(it.title) + '</div>' +
+          '<div style="color:var(--ink-secondary);margin-top:2px" class="truncate tabular-nums">' + esc(it.artist || '') + ' · <span class="mono">' + (it.notes || 0).toLocaleString() + ' notes · ' + fmtSec(it.lengthSec || 0) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      (it.ok
+        ? '<span style="padding:3px 10px;border-radius:999px;background:var(--ok-soft);border:1px solid var(--ok-border);color:var(--ok);font-weight:600;flex-shrink:0">' + esc(t.testerAllowed) + '</span>'
+        : '<span style="padding:3px 10px;border-radius:999px;background:var(--danger-soft);border:1px solid var(--danger-border);color:var(--danger);font-weight:550;max-width:220px" class="truncate" title="' + esc(it.reason) + '">' + esc(it.reason) + '</span>') +
+    '</div>';
+  }).join('');
+}
+
+async function applyConfigLanguage(val) {
+  const norm = val === 'auto' ? 'auto' : (normalizeLang(val) || 'auto');
+  if (norm === 'auto') {
+    try { localStorage.removeItem('raja_admin_lang'); } catch (_) {}
+    hasExplicitUiLang = Boolean(QP_LANG);
+    uiLang = QP_LANG || detectBrowserLang();
+  } else {
+    uiLang = norm;
+    hasExplicitUiLang = true;
+    try { localStorage.setItem('raja_admin_lang', norm); } catch (_) {}
+  }
+  applyStaticI18n();
+  await saveConfigPatch({ language: norm }, L().toastLangSaved);
+}
+
+// Static icon & i18n hydration
+document.getElementById('icon-flask').innerHTML = ICONS.flask;
+document.getElementById('icon-ext-top').innerHTML = ICONS.ext;
+document.getElementById('icon-pin-lock').innerHTML = ICONS.lock;
+applyStaticI18n();
+
+// Global Keyboard Capture (for inGameMenuKey recording + modal Escape)
+document.addEventListener('keydown', async e => {
+  if (recordingHotkey) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.code === 'Escape' || e.key === 'Escape') {
+      recordingHotkey = false;
+      renderTabContent();
+      showToast(L().toastHotkeyCancelled, false);
+      return;
+    }
+    const token = mapKeyboardEventToGdxToken(e);
+    if (!token) return;
+    recordingHotkey = false;
+    const warnSuffix = GAME_CONFLICT_KEYS.has(token) ? L().toastHotkeyConflict : '';
+    await saveConfigPatch({ inGameMenuKey: token }, L().toastHotkeySet(token) + warnSuffix);
+    return;
+  }
+
+  if (e.key === 'Escape') {
+    const tm = document.getElementById('tester-modal');
+    if (tm && !tm.classList.contains('hidden')) {
+      tm.classList.add('hidden');
+    }
+    return;
+  }
+
+  if (e.key === 'Enter') {
+    const ae = document.activeElement;
+    if (ae && ae.hasAttribute('data-bl-song-in')) {
+      const btn = document.querySelector('[data-action="add-bl-song"]');
+      if (btn) btn.click();
+    } else if (ae && ae.hasAttribute('data-bl-user-in')) {
+      const btn = document.querySelector('[data-action="add-bl-user"]');
+      if (btn) btn.click();
+    }
+  }
+}, true);
+
+// Event delegation
+document.getElementById('preset-select').addEventListener('change', async e => {
+  const val = e.target.value;
+  presetKey = val;
+  if (val === 'stream') {
+    await saveConfigPatch({ keyModes: [7], minePolicy: 'ban', soflanPolicy: 'ban', lnPolicy: 'allow', lengthMaxSec: 210, notesMin: 300, notesMax: 4200, maxQueueSize: 12, maxPerUser: 2, cooldownSec: 30 }, L().toastPresetStream);
+  } else if (val === 'insane') {
+    await saveConfigPatch({ keyModes: [7], minePolicy: 'allow', soflanPolicy: 'allow', lnPolicy: 'allow', lengthMaxSec: 300, notesMin: 1200, notesMax: 99999, maxQueueSize: 15, maxPerUser: 2, cooldownSec: 30 }, L().toastPresetInsane);
+  } else if (val === 'party') {
+    await saveConfigPatch({ keyModes: [7, 14, 9, 5], minePolicy: 'allow', soflanPolicy: 'allow', lnPolicy: 'allow', lengthMaxSec: 0, notesMin: 0, notesMax: 99999, maxQueueSize: 30, maxPerUser: 5, cooldownSec: 0 }, L().toastPresetParty);
+  }
+});
+
+document.getElementById('btn-open-tester').addEventListener('click', () => {
+  recordingHotkey = false;
+  document.getElementById('tester-modal').classList.remove('hidden');
+  runTesterSearch();
+  setTimeout(() => document.getElementById('tester-search').focus(), 40);
+});
+document.getElementById('tester-close').addEventListener('click', () => document.getElementById('tester-modal').classList.add('hidden'));
+document.getElementById('tester-modal').addEventListener('click', e => { if (e.target.id === 'tester-modal') document.getElementById('tester-modal').classList.add('hidden'); });
+document.getElementById('tester-search').addEventListener('input', () => {
+  clearTimeout(testerTimer);
+  testerTimer = setTimeout(runTesterSearch, 200);
+});
+
+document.getElementById('pin-submit').addEventListener('click', async () => {
+  pinCode = document.getElementById('pin-input').value.trim();
+  try { sessionStorage.setItem('raja_admin_pin', pinCode); } catch (_) {}
+  document.getElementById('pin-err').textContent = '';
+  await loadState();
+  if (!state || !document.getElementById('pin-modal').classList.contains('hidden')) {
+    document.getElementById('pin-err').textContent = L().pinInvalid;
+  }
+});
+document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pin-submit').click(); });
+
+document.addEventListener('click', async e => {
+  const uiLangBtn = e.target.closest('[data-ui-lang]');
+  if (uiLangBtn) {
+    setUiLang(uiLangBtn.getAttribute('data-ui-lang'), true);
+    return;
+  }
+
+  const cfgLangBtn = e.target.closest('[data-cfg-lang-btn]');
+  if (cfgLangBtn && state) {
+    await applyConfigLanguage(cfgLangBtn.getAttribute('data-cfg-lang-btn'));
+    return;
+  }
+
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) {
+    recordingHotkey = false;
+    activeTab = tabBtn.getAttribute('data-tab');
+    renderAll();
+    return;
+  }
+  const qf = e.target.closest('[data-qfilter]');
+  if (qf) {
+    queueFilter = qf.getAttribute('data-qfilter');
+    renderTabContent();
+    return;
+  }
+
+  const hotkeySet = e.target.closest('[data-hotkey-set]');
+  if (hotkeySet && state) {
+    recordingHotkey = false;
+    const key = hotkeySet.getAttribute('data-hotkey-set');
+    await saveConfigPatch({ inGameMenuKey: key }, key === 'NONE' ? L().toastHotkeyDisabled : L().toastHotkeySet(key));
+    return;
+  }
+
+  const cfgBtn = e.target.closest('[data-cfg-btn]');
+  if (cfgBtn && state) {
+    presetKey = 'custom';
+    const k = cfgBtn.getAttribute('data-cfg-btn');
+    const v = cfgBtn.getAttribute('data-cfg-val');
+    await saveConfigPatch({ [k]: v });
+    return;
+  }
+
+  const actEl = e.target.closest('[data-action]');
+  if (actEl && state) {
+    const act = actEl.getAttribute('data-action');
+    if (act === 'record-hotkey') {
+      recordingHotkey = !recordingHotkey;
+      renderTabContent();
+      return;
+    }
+    if (recordingHotkey) {
+      recordingHotkey = false;
+    }
+    if (act === 'goto-hotkey') {
+      activeTab = 'rules';
+      renderAll();
+      setTimeout(() => {
+        const card = document.querySelector('[data-hotkey-card]');
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('focus-glow');
+          setTimeout(() => card.classList.remove('focus-glow'), 1400);
+        }
+      }, 30);
+    } else if (act === 'toggle-room-open') {
+      const nextOpen = state.config.roomOpen === false;
+      await saveConfigPatch({ roomOpen: nextOpen }, nextOpen ? L().toastRoomOpened : L().toastRoomClosed);
+    } else if (act === 'copy-viewer') {
+      copyText(state.publicViewerUrl || '', L().toastCopiedViewer);
+    } else if (act === 'copy-obs') {
+      copyText(getCleanObsUrl(), L().toastCopiedObs);
+    } else if (act === 'rotate-room') {
+      const r = await apiPost('/session/rotate', {});
+      if (r && r.ok && r.state) {
+        state = r.state;
+        renderAll();
+        showToast(L().toastRotated(state.roomSlug), false);
+      } else {
+        showToast((r && r.error) || L().toastActionFailed, true);
+      }
+    } else if (act === 'clear-ask') {
+      confirmClear = true; renderTabContent();
+    } else if (act === 'clear-cancel') {
+      confirmClear = false; renderTabContent();
+    } else if (act === 'clear-confirm') {
+      confirmClear = false;
+      const r = await apiPost('/queue/clear', {});
+      if (r && r.ok) {
+        await loadState();
+        showToast(L().toastQueueCleared, false);
+      } else {
+        renderTabContent();
+        showToast((r && r.error) || L().toastActionFailed, true);
+      }
+    } else if (act === 'toggle-secret') {
+      showSecret = !showSecret; renderTabContent();
+    } else if (act === 'add-bl-song') {
+      const inp = document.querySelector('[data-bl-song-in]');
+      const kw = inp ? inp.value.trim() : '';
+      if (!kw) return;
+      const list = Array.from(state.config.songBlacklist || []);
+      if (!list.includes(kw)) list.push(kw);
+      await saveConfigPatch({ songBlacklist: list }, L().toastBlSongAdded(kw));
+    } else if (act === 'start-custom-timer') {
+      const inp = document.querySelector('[data-custom-timer-in]');
+      const mins = Math.max(1, Math.min(720, Number(inp ? inp.value : 0) || 10));
+      const r = await apiPost('/intake/timer', { minutes: mins });
+      if (r && r.ok && r.state) {
+        state = r.state;
+        if (state.serverNowMs) adminClockOffsetMs = state.serverNowMs - Date.now();
+        renderAll();
+        showToast(L().toastTimerStarted(mins), false);
+      } else {
+        showToast((r && r.error) || L().toastActionFailed, true);
+      }
+    } else if (act === 'apply-custom-cap') {
+      const inp = document.querySelector('[data-custom-cap-in]');
+      const lim = Math.max(0, Math.min(500, Number(inp ? inp.value : 0) || 0));
+      const r = await apiPost('/intake/limit', { limit: lim, resetCount: true, openRoom: true });
+      if (r && r.ok && r.state) {
+        state = r.state;
+        renderAll();
+        showToast(lim > 0 ? L().toastCapApplied(lim) : L().toastCapClearedOpen, false);
+      } else {
+        showToast((r && r.error) || L().toastActionFailed, true);
+      }
+    } else if (act === 'add-bl-user') {
+      const inp = document.querySelector('[data-bl-user-in]');
+      const v = inp ? inp.value.trim() : '';
+      if (!v) return;
+      const isFp = v.startsWith('fp_');
+      const r = await apiPost('/blacklist/add', { fingerprintHash: isFp ? v : ('fp_' + v), nickname: isFp ? L().manualBanNick : v, reason: L().manualBanReason });
+      if (r && r.ok) {
+        await loadState();
+        showToast(L().toastBlUserAdded(v), false);
+      } else {
+        showToast((r && r.error) || L().toastActionFailed, true);
+      }
+    }
+    return;
+  }
+
+  if (recordingHotkey) {
+    recordingHotkey = false;
+    renderTabContent();
+  }
+
+  const timerMin = e.target.closest('[data-timer-min]');
+  if (timerMin) {
+    const mins = Number(timerMin.getAttribute('data-timer-min'));
+    const r = await apiPost('/intake/timer', { minutes: mins });
+    if (r && r.ok && r.state) {
+      state = r.state;
+      if (state.serverNowMs) adminClockOffsetMs = state.serverNowMs - Date.now();
+      renderAll();
+      showToast(L().toastTimerStartedAuto(mins), false);
+    } else {
+      showToast((r && r.error) || L().toastActionFailed, true);
+    }
+    return;
+  }
+  const timerAdd = e.target.closest('[data-timer-add]');
+  if (timerAdd) {
+    const add = Number(timerAdd.getAttribute('data-timer-add'));
+    const r = await apiPost('/intake/timer', { addMinutes: add });
+    if (r && r.ok && r.state) {
+      state = r.state;
+      if (state.serverNowMs) adminClockOffsetMs = state.serverNowMs - Date.now();
+      renderAll();
+      showToast(L().toastTimerAdded(add), false);
+    } else {
+      showToast((r && r.error) || L().toastActionFailed, true);
+    }
+    return;
+  }
+  if (e.target.closest('[data-timer-clear]')) {
+    const r = await apiPost('/intake/timer', { clear: true });
+    if (r && r.ok && r.state) {
+      state = r.state;
+      renderAll();
+      showToast(L().toastTimerCleared, false);
+    } else {
+      showToast((r && r.error) || L().toastActionFailed, true);
+    }
+    return;
+  }
+  const capSet = e.target.closest('[data-cap-set]');
+  if (capSet) {
+    const lim = Number(capSet.getAttribute('data-cap-set'));
+    const r = await apiPost('/intake/limit', { limit: lim, resetCount: true, openRoom: true });
+    if (r && r.ok && r.state) {
+      state = r.state;
+      renderAll();
+      showToast(lim > 0 ? L().toastCapSetAuto(lim) : L().toastCapOff, false);
+    } else {
+      showToast((r && r.error) || L().toastActionFailed, true);
+    }
+    return;
+  }
+
+  const obsRes = e.target.closest('[data-obs-res]');
+  if (obsRes) {
+    const res = obsRes.getAttribute('data-obs-res');
+    const qr = Number(obsRes.getAttribute('data-obs-qr') || 180);
+    await saveConfigPatch({ obsResolution: res, obsQrSize: qr }, L().toastObsRes(res.toUpperCase()));
+    return;
+  }
+  const obsStyle = e.target.closest('[data-obs-style]');
+  if (obsStyle) {
+    await saveConfigPatch({ defaultOverlayStyle: obsStyle.getAttribute('data-obs-style') }, L().toastObsStyle);
+    return;
+  }
+  const obsMode = e.target.closest('[data-obs-mode]');
+  if (obsMode) {
+    await saveConfigPatch({ obsOverlayMode: obsMode.getAttribute('data-obs-mode') }, L().toastObsMode);
+    return;
+  }
+  const obsMaxQ = e.target.closest('[data-obs-maxq]');
+  if (obsMaxQ) {
+    await saveConfigPatch({ obsMaxQueueItems: Number(obsMaxQ.getAttribute('data-obs-maxq')) });
+    return;
+  }
+  const copyUrl = e.target.closest('[data-copy-url]');
+  if (copyUrl) {
+    copyText(copyUrl.getAttribute('data-copy-url'), L().toastCopiedUrl);
+    return;
+  }
+
+  const pinId = e.target.closest('[data-q-pin]');
+  if (pinId) {
+    const r = await apiPost('/queue/pin', { id: pinId.getAttribute('data-q-pin') });
+    if (r && r.ok) {
+      await loadState();
+      showToast(L().toastPinned, false);
+    } else {
+      showToast((r && r.error) || L().toastActionFailed, true);
+    }
+    return;
+  }
+  const delId = e.target.closest('[data-q-del]');
+  if (delId) {
+    const r = await apiPost('/queue/remove', { id: delId.getAttribute('data-q-del') });
+    if (r && r.ok) {
+      await loadState();
+      showToast(L().toastRemoved, false);
+    } else {
+      showToast((r && r.error) || L().toastActionFailed, true);
+    }
+    return;
+  }
+  const banId = e.target.closest('[data-q-ban]');
+  if (banId) {
+    const r = await apiPost('/queue/ban', { id: banId.getAttribute('data-q-ban'), reason: L().hostBanReason });
+    if (r && r.ok) {
+      await loadState();
+      showToast(L().toastBannedReq, false);
+    } else {
+      showToast((r && r.error) || L().toastActionFailed, true);
+    }
+    return;
+  }
+
+  const modeBtn = e.target.closest('[data-mode]');
+  if (modeBtn && state) {
+    const id = Number(modeBtn.getAttribute('data-mode'));
+    const cur = Array.from(state.config.keyModes || [7]);
+    const next = cur.includes(id) ? (cur.length > 1 ? cur.filter(x => x !== id) : cur) : cur.concat([id]);
+    if (next.length === cur.length && cur.includes(id)) { showToast(L().toastMinKeyMode, true); return; }
+    presetKey = 'custom';
+    await saveConfigPatch({ keyModes: next });
+    return;
+  }
+
+  const toggleCfg = e.target.closest('[data-toggle-cfg]');
+  if (toggleCfg && state) {
+    const k = toggleCfg.getAttribute('data-toggle-cfg');
+    presetKey = 'custom';
+    const isOn = toggleCfg.getAttribute('data-on') === 'true';
+    await saveConfigPatch({ [k]: !isOn });
+    return;
+  }
+
+  const togglePol = e.target.closest('[data-toggle-policy]');
+  if (togglePol && state) {
+    const k = togglePol.getAttribute('data-toggle-policy');
+    presetKey = 'custom';
+    const curAllowed = state.config[k] !== 'ban';
+    await saveConfigPatch({ [k]: curAllowed ? 'ban' : 'allow' });
+    return;
+  }
+
+  const lenPreset = e.target.closest('[data-len-preset]');
+  if (lenPreset && state) {
+    presetKey = 'custom';
+    await saveConfigPatch({ lengthMaxSec: Number(lenPreset.getAttribute('data-len-preset')) });
+    return;
+  }
+
+  const bulkTbl = e.target.closest('[data-bulk-tables]');
+  if (bulkTbl && state) {
+    const en = bulkTbl.getAttribute('data-bulk-tables') === '1';
+    const nextRanges = Object.assign({}, state.config.tableRanges || {});
+    for (const tbl of (state.tables || [])) {
+      const fs = tbl.folders || [];
+      const minO = fs.length ? fs[0].order : 0;
+      const maxO = fs.length ? fs[fs.length - 1].order : 0;
+      const cur = nextRanges[tbl.key] || { minOrder: minO, maxOrder: maxO };
+      nextRanges[tbl.key] = {
+        enabled: en,
+        minOrder: cur.minOrder != null ? cur.minOrder : minO,
+        maxOrder: cur.maxOrder != null ? cur.maxOrder : maxO,
+      };
+    }
+    presetKey = 'custom';
+    await saveConfigPatch({ tableRanges: nextRanges }, en ? L().toastTablesOn : L().toastTablesOff);
+    return;
+  }
+
+  const tblTog = e.target.closest('[data-tbl-toggle]');
+  if (tblTog && state) {
+    const key = tblTog.getAttribute('data-tbl-toggle');
+    const tbl = (state.tables || []).find(item => item.key === key);
+    const fs = (tbl && tbl.folders) || [];
+    const minO = fs.length ? fs[0].order : 0;
+    const maxO = fs.length ? fs[fs.length - 1].order : 0;
+    const nextRanges = Object.assign({}, state.config.tableRanges || {});
+    const cur = nextRanges[key] || { enabled: true, minOrder: minO, maxOrder: maxO };
+    nextRanges[key] = {
+      enabled: cur.enabled === false,
+      minOrder: cur.minOrder != null ? cur.minOrder : minO,
+      maxOrder: cur.maxOrder != null ? cur.maxOrder : maxO,
+    };
+    presetKey = 'custom';
+    await saveConfigPatch({ tableRanges: nextRanges });
+    return;
+  }
+
+  const delBlSong = e.target.closest('[data-del-bl-song]');
+  if (delBlSong && state) {
+    const kw = delBlSong.getAttribute('data-del-bl-song');
+    const list = Array.from(state.config.songBlacklist || []).filter(item => item !== kw);
+    await saveConfigPatch({ songBlacklist: list }, L().toastBlSongRemoved);
+    return;
+  }
+
+  const unban = e.target.closest('[data-unban-fp]');
+  if (unban) {
+    const r = await apiPost('/blacklist/unban', {
+      fingerprintHash: unban.getAttribute('data-unban-fp'),
+      ipHash: unban.getAttribute('data-unban-ip'),
+    });
+    if (r && r.ok) {
+      await loadState();
+      showToast(L().toastUnbanned, false);
+    } else {
+      showToast((r && r.error) || L().toastActionFailed, true);
+    }
+  }
+});
+
+document.addEventListener('change', async e => {
+  if (!state) return;
+  const el = e.target;
+  if (el.hasAttribute('data-cfg-lang-sel')) {
+    await applyConfigLanguage(el.value);
+  } else if (el.hasAttribute('data-obs-range')) {
+    await saveConfigPatch({ [el.getAttribute('data-obs-range')]: Number(el.value) });
+  } else if (el.hasAttribute('data-cfg-sel')) {
+    presetKey = 'custom';
+    await saveConfigPatch({ [el.getAttribute('data-cfg-sel')]: el.value });
+  } else if (el.hasAttribute('data-cfg-sel-num')) {
+    presetKey = 'custom';
+    await saveConfigPatch({ [el.getAttribute('data-cfg-sel-num')]: Number(el.value) });
+  } else if (el.hasAttribute('data-cfg-num')) {
+    presetKey = 'custom';
+    await saveConfigPatch({ [el.getAttribute('data-cfg-num')]: Math.max(0, Number(el.value) || 0) });
+  } else if (el.hasAttribute('data-cfg-blur')) {
+    const k = el.getAttribute('data-cfg-blur');
+    const val = el.value.trim();
+    const patch = { [k]: val };
+    if (k === 'workerPublicUrl' && val) {
+      patch.workerWsUrl = val.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:');
+    }
+    await saveConfigPatch(patch, L().toastCfgSaved);
+  } else if (el.hasAttribute('data-tbl-min') || el.hasAttribute('data-tbl-max')) {
+    const isMin = el.hasAttribute('data-tbl-min');
+    const key = el.getAttribute(isMin ? 'data-tbl-min' : 'data-tbl-max');
+    const tbl = (state.tables || []).find(item => item.key === key);
+    const fs = (tbl && tbl.folders) || [];
+    const minO = fs.length ? fs[0].order : 0;
+    const maxO = fs.length ? fs[fs.length - 1].order : 0;
+    const nextRanges = Object.assign({}, state.config.tableRanges || {});
+    const cur = nextRanges[key] || { enabled: true, minOrder: minO, maxOrder: maxO };
+    let lo = isMin ? Number(el.value) : (cur.minOrder != null ? cur.minOrder : minO);
+    let hi = isMin ? (cur.maxOrder != null ? cur.maxOrder : maxO) : Number(el.value);
+    if (lo > hi) { if (isMin) hi = lo; else lo = hi; }
+    nextRanges[key] = { enabled: cur.enabled !== false, minOrder: lo, maxOrder: hi };
+    presetKey = 'custom';
+    await saveConfigPatch({ tableRanges: nextRanges });
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.hasAttribute('data-obs-range')) {
+    const k = e.target.getAttribute('data-obs-range');
+    const out = document.querySelector('[data-range-val="' + k + '"]');
+    if (out) out.textContent = e.target.value + (k === 'obsQrSize' ? 'px' : '%');
+  } else if (e.target.hasAttribute('data-table-filter')) {
+    tableFilter = e.target.value;
+    const pos = e.target.selectionStart;
+    renderTabContent();
+    const nextInp = document.querySelector('[data-table-filter]');
+    if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+  }
+});
+
+// Live 1s countdown clock update in sidebar without disturbing inputs
+setInterval(() => {
+  if (!state || Number(state.intakeCloseAtMs || 0) <= 0) return;
+  const el = document.querySelector('[data-intake-clock]');
+  if (!el) return;
+  const tb = getIntakeTimerBadge();
+  el.textContent = tb.text;
+  el.style.color = tb.color;
+  if (lastTimerWasActive && !tb.active) {
+    lastTimerWasActive = false;
+    if (!recordingHotkey) loadState();
+  }
+}, 1000);
+
+// Live SSE push updates (guarded against focused inputs/selects & active hotkey capture)
+function connectSse() {
+  if (sseRetryTimer) {
+    clearTimeout(sseRetryTimer);
+    sseRetryTimer = null;
+  }
+  if (sseEs) {
+    try { sseEs.close(); } catch (_) {}
+    sseEs = null;
+  }
+  const es = new EventSource('/api/events');
+  sseEs = es;
+  es.addEventListener('state', () => {
+    if (recordingHotkey) return;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA')) return;
+    loadState();
+  });
+  es.onerror = () => {
+    es.close();
+    if (sseEs === es) sseEs = null;
+    if (!sseRetryTimer) {
+      sseRetryTimer = setTimeout(() => {
+        sseRetryTimer = null;
+        connectSse();
+      }, 3000);
+    }
+  };
+}
+
+loadState();
+connectSse();
+</script>
+</body>
+</html>

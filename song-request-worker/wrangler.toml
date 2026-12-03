@@ -1,0 +1,19 @@
+name = "raja-song-request"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+workers_dev = true
+
+# Optional custom domain (uncomment and replace with your domain, or use a local --config file):
+# workers_dev = false
+# routes = [
+#   { pattern = "req.example.com", custom_domain = true }
+# ]
+
+[durable_objects]
+bindings = [
+  { name = "ROOMS", class_name = "SongRequestRoom" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SongRequestRoom"]

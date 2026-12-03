@@ -1,0 +1,45 @@
+# Java / JavaAgent build outputs
+song-request-agent/build/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# Node / Cloudflare Worker / Wrangler
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+wrangler.*.toml
+dist/
+*.tsbuildinfo
+
+# Local runtime state, databases, and logs
+songreq-config.json
+songreq-blacklist.json
+runtime-state.json
+imgui.ini
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+release-dist/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+Desktop.ini
+.vscode/
+.idea/
+*.iml
+*.swp
+*~

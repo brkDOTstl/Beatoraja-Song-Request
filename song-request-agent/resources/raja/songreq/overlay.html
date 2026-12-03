@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>OBS 点歌挂件</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --font-sans: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "PingFang SC", "Noto Sans CJK JP", "Noto Sans CJK SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --accent: #38bdf8;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --danger: #fb7185;
+  }
+  html[lang="ja"] {
+    --font-sans: "SF Pro Display", "Segoe UI Variable Display", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", "Noto Sans CJK JP", "Segoe UI", system-ui, sans-serif;
+  }
+  html[lang="zh-CN"] {
+    --font-sans: "SF Pro Display", "Segoe UI Variable Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body { padding: 12px; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Resolution presets: compact (340px), 720p (480px default), 1080p (660px) */
+  #overlay-root {
+    --ov-width: 480px;
+    --ov-pad: 18px;
+    --ov-radius: 20px;
+    --ov-card-radius: 13px;
+    --ov-gap: 10px;
+    --ov-row-gap: 8px;
+    --ov-row-pad-y: 10px;
+    --ov-row-pad-x: 14px;
+    --ov-eyebrow-size: 11px;
+    --ov-title-size: 19px;
+    --ov-body-size: 15.5px;
+    --ov-sub-size: 13px;
+    --ov-badge-size: 12px;
+    --ov-lamp-w: 6px;
+    --ov-lamp-thin: 5px;
+    --ov-dot-size: 10px;
+    --ov-qr-size: 180px;
+    --ov-qr-pad: 3px;
+    --ov-qr-radius: 10px;
+    --ov-opacity: 0.82;
+    width: var(--ov-width);
+    max-width: 100%;
+    transform-origin: top left;
+  }
+  #overlay-root.res-compact {
+    --ov-width: 340px;
+    --ov-pad: 13px;
+    --ov-radius: 16px;
+    --ov-card-radius: 10px;
+    --ov-gap: 9px;
+    --ov-row-gap: 7px;
+    --ov-row-pad-y: 7px;
+    --ov-row-pad-x: 10px;
+    --ov-eyebrow-size: 9.5px;
+    --ov-title-size: 15px;
+    --ov-body-size: 13px;
+    --ov-sub-size: 11.5px;
+    --ov-badge-size: 10.5px;
+    --ov-lamp-w: 5px;
+    --ov-lamp-thin: 4px;
+    --ov-dot-size: 8px;
+    --ov-qr-pad: 2px;
+    --ov-qr-radius: 8px;
+  }
+  #overlay-root.res-1080p {
+    --ov-width: 660px;
+    --ov-pad: 24px;
+    --ov-radius: 26px;
+    --ov-card-radius: 16px;
+    --ov-gap: 16px;
+    --ov-row-gap: 12px;
+    --ov-row-pad-y: 13px;
+    --ov-row-pad-x: 18px;
+    --ov-eyebrow-size: 13.5px;
+    --ov-title-size: 25px;
+    --ov-body-size: 20.5px;
+    --ov-sub-size: 16.5px;
+    --ov-badge-size: 15px;
+    --ov-lamp-w: 8px;
+    --ov-lamp-thin: 6px;
+    --ov-dot-size: 12px;
+    --ov-qr-pad: 4px;
+    --ov-qr-radius: 12px;
+  }
+  #overlay-root.qr-only {
+    width: fit-content;
+  }
+
+  /* Outer Shells — 3 Broadcast-Grade Styles */
+  .box { display: flex; flex-direction: column; gap: var(--ov-gap); }
+
+  /* V1: Obsidian Glass — smoked obsidian with 1px top specular rim */
+  .box.v1 {
+    border-radius: var(--ov-radius);
+    background:
+      radial-gradient(ellipse 92% 150px at 16% 0%, rgba(56, 189, 248, calc(var(--ov-opacity) * 0.14)), transparent 70%),
+      linear-gradient(170deg, rgba(14, 19, 30, var(--ov-opacity)) 0%, rgba(8, 10, 16, var(--ov-opacity)) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    color: #eef2f8;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 52px rgba(0, 0, 0, 0.58);
+    padding: var(--ov-pad);
+  }
+
+  /* V2: Broadcast Stroke — floating dark translucent chips, zero outer shell */
+  .box.v2 {
+    background: transparent;
+    color: #f4f7fc;
+    gap: var(--ov-row-gap);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96), 0 2px 10px rgba(0, 0, 0, 0.88);
+  }
+
+  /* V3: Gallery Light — frosted alabaster studio glass */
+  .box.v3 {
+    border-radius: var(--ov-radius);
+    background:
+      radial-gradient(ellipse 92% 150px at 16% 0%, rgba(14, 165, 233, calc(var(--ov-opacity) * 0.08)), transparent 70%),
+      rgba(248, 250, 252, var(--ov-opacity));
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 18px 44px rgba(15, 23, 42, 0.22);
+    padding: var(--ov-pad);
+  }
+
+  .sub { color: rgba(203, 213, 225, 0.78); }
+  .v2 .sub { color: rgba(226, 232, 240, 0.86); }
+  .v3 .sub { color: #475569; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--ov-eyebrow-size);
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    line-height: 1.15;
+    color: rgba(125, 211, 252, 0.88);
+  }
+  .eyebrow.off { color: rgba(253, 164, 175, 0.9); }
+  .v3 .eyebrow { color: #0284c7; }
+  .v3 .eyebrow.off { color: #be123c; }
+
+  /* Inner Broadcast Cards */
+  .row-card {
+    border-radius: var(--ov-card-radius);
+    position: relative;
+    overflow: hidden;
+  }
+  .v1 .row-card {
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.095);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  }
+  .v2 .row-card {
+    background: rgba(8, 10, 16, calc(var(--ov-opacity) * 0.88));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 22px rgba(0, 0, 0, 0.56);
+  }
+  .v3 .row-card {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .stack { display: flex; flex-direction: column; gap: var(--ov-row-gap); }
+
+  .combined-layout {
+    display: grid;
+    grid-template-columns: min(var(--ov-side-qr-size), 36%) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--ov-gap);
+  }
+  .combined-layout > .box:not(.v2) { padding: var(--ov-row-pad-y) var(--ov-row-pad-x); }
+  .qr-side { min-width: 0; text-align: center; color: #eef2f8; }
+  .qr-side.v3 { color: #0f172a; }
+  .qr-side-label {
+    display: inline-block; padding: 3px 7px; margin-top: 6px;
+    font-size: var(--ov-sub-size); font-weight: 650;
+  }
+  .qr-side.v1 .qr-side-label {
+    background: linear-gradient(170deg, rgba(14, 19, 30, var(--ov-opacity)) 0%, rgba(8, 10, 16, var(--ov-opacity)) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  .qr-frame {
+    width: var(--ov-qr-size);
+    height: var(--ov-qr-size);
+    border-radius: var(--ov-qr-radius);
+    background: #ffffff;
+    padding: var(--ov-qr-pad);
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .v3 .qr-frame {
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.12);
+  }
+  .qr-side .qr-frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .qr-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    shape-rendering: crispEdges;
+    image-rendering: pixelated;
+  }
+  .qr-placeholder {
+    font-family: var(--font-mono);
+    font-size: var(--ov-badge-size);
+    color: #64748b;
+    letter-spacing: 0.06em;
+  }
+
+  .qr-eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .qr-title {
+    font-size: var(--ov-title-size);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.18;
+  }
+  .live-dot {
+    width: var(--ov-dot-size);
+    height: var(--ov-dot-size);
+    border-radius: 999px;
+    background: var(--ok);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.22), 0 0 10px rgba(52, 211, 153, 0.78);
+  }
+  .live-dot.off {
+    background: var(--danger);
+    box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.22), 0 0 10px rgba(251, 113, 133, 0.72);
+  }
+  .v3 .live-dot {
+    background: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+  }
+  .v3 .live-dot.off {
+    background: #e11d48;
+    box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.22);
+  }
+
+  .count-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: var(--ov-badge-size);
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #eef2f8;
+  }
+  .v3 .count-chip {
+    background: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.13);
+    color: #0f172a;
+  }
+
+  /* Countdown & Session-Cap Pills */
+  .intake-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .intake-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: var(--ov-sub-size);
+    font-weight: 700;
+    line-height: 1.2;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #bae6fd;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .v2 .intake-pill {
+    background: rgba(12, 74, 110, 0.62);
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #e0f2fe;
+  }
+  .v3 .intake-pill {
+    background: rgba(2, 132, 199, 0.11);
+    border-color: rgba(2, 132, 199, 0.36);
+    color: #0369a1;
+  }
+  .intake-pill.warn {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(251, 191, 36, 0.68);
+    color: #fde68a;
+  }
+  .v2 .intake-pill.warn {
+    background: rgba(120, 53, 15, 0.68);
+    border-color: rgba(251, 191, 36, 0.78);
+    color: #fef08a;
+  }
+  .v3 .intake-pill.warn {
+    background: rgba(217, 119, 6, 0.13);
+    border-color: rgba(217, 119, 6, 0.48);
+    color: #b45309;
+  }
+  .intake-pill.closed {
+    background: rgba(244, 63, 94, 0.22);
+    border-color: rgba(251, 113, 133, 0.68);
+    color: #fecdd3;
+  }
+  .v2 .intake-pill.closed {
+    background: rgba(136, 19, 55, 0.68);
+    border-color: rgba(251, 113, 133, 0.78);
+    color: #ffe4e6;
+  }
+  .v3 .intake-pill.closed {
+    background: rgba(225, 29, 72, 0.11);
+    border-color: rgba(225, 29, 72, 0.42);
+    color: #be123c;
+  }
+  .intake-pill svg { flex-shrink: 0; }
+
+  /* QR-Only Mode Layout */
+  .qr-only-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
+  .qr-only-box .intake-pills { justify-content: center; }
+  .v2 .qr-only-box { padding: var(--ov-pad); }
+
+  /* Queue-Only Mode Header */
+  .queue-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .v2 .queue-hdr { padding: var(--ov-row-pad-y) var(--ov-row-pad-x); }
+  .queue-hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .queue-hdr-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  /* Finished Top Card + Clear Lamp */
+  .fin-card {
+    padding: var(--ov-row-pad-y) var(--ov-row-pad-x) var(--ov-row-pad-y) calc(var(--ov-row-pad-x) + var(--ov-lamp-w));
+  }
+  .lamp-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--ov-lamp-w);
+  }
+  .lamp-bar.thin { width: var(--ov-lamp-thin); }
+
+  .line-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Dark Jewel Difficulty Badge */
+  .lvl-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 7px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: var(--ov-badge-size);
+    font-weight: 700;
+    line-height: 1.25;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    text-shadow: none;
+  }
+  .v3 .lvl-tag { box-shadow: none; }
+
+  .lamp-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 7px;
+    border: 1px solid;
+    font-size: var(--ov-badge-size);
+    font-weight: 700;
+    line-height: 1.25;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+    text-shadow: none;
+  }
+
+  .song-title {
+    font-size: var(--ov-body-size);
+    font-weight: 650;
+    letter-spacing: -0.008em;
+    line-height: 1.28;
+  }
+  .fin-card .song-title { font-weight: 700; }
+
+  /* Pure Lamp-Free Queue Rows + #1 Up Next Spotlight */
+  .q-row {
+    padding: var(--ov-row-pad-y) var(--ov-row-pad-x);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .v1 .q-row.is-first {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.16) 0%, rgba(255, 255, 255, 0.055) 64%);
+    border-color: rgba(56, 189, 248, 0.36);
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.18), 0 4px 16px -6px rgba(14, 165, 233, 0.28);
+  }
+  .v2 .q-row.is-first {
+    background: linear-gradient(90deg, rgba(14, 116, 174, 0.44) 0%, rgba(8, 10, 16, calc(var(--ov-opacity) * 0.9)) 62%);
+    border-color: rgba(56, 189, 248, 0.56);
+  }
+  .v3 .q-row.is-first {
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.14) 0%, rgba(255, 255, 255, 0.88) 64%);
+    border-color: rgba(2, 132, 199, 0.38);
+  }
+
+  .q-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .q-info { min-width: 0; flex: 1; }
+  .q-req {
+    font-size: var(--ov-sub-size);
+    margin-top: 2px;
+    line-height: 1.25;
+  }
+  .q-idx-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .next-tag {
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: var(--ov-eyebrow-size);
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    background: rgba(56, 189, 248, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.48);
+    color: #7dd3fc;
+    text-shadow: none;
+  }
+  .v3 .next-tag {
+    background: rgba(2, 132, 199, 0.12);
+    border-color: rgba(2, 132, 199, 0.36);
+    color: #0369a1;
+  }
+  .q-idx {
+    font-size: var(--ov-sub-size);
+    font-weight: 700;
+    color: rgba(203, 213, 225, 0.68);
+  }
+  .v3 .q-idx { color: #64748b; }
+  .q-idx.is-first { color: #7dd3fc; }
+  .v3 .q-idx.is-first { color: #0284c7; }
+
+  .empty-card {
+    font-size: var(--ov-sub-size);
+    text-align: center;
+    padding: calc(var(--ov-row-pad-y) * 1.15) var(--ov-row-pad-x);
+  }
+  .more-note {
+    font-size: var(--ov-sub-size);
+    text-align: right;
+    padding-right: 4px;
+    font-weight: 600;
+  }
+
+  /* Bottom Previous-Attempt Record Chip */
+  .prev-card {
+    padding: calc(var(--ov-row-pad-y) * 0.82) var(--ov-row-pad-x) calc(var(--ov-row-pad-y) * 0.82) calc(var(--ov-row-pad-x) + var(--ov-lamp-thin));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: var(--ov-sub-size);
+  }
+
+  /* Beatoraja Clear Lamp Animations */
+  @keyframes exGoldFlash {
+    0%, 100% { background-color: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.8); }
+    50% { background-color: #fef08a; box-shadow: 0 0 22px rgba(250, 204, 21, 1), 0 0 32px rgba(254, 240, 138, 0.92); }
+  }
+  @keyframes exGoldBadge {
+    0%, 100% { color: #fbbf24; border-color: rgba(245, 158, 11, 0.48); background-color: rgba(245, 158, 11, 0.16); }
+    50% { color: #fef08a; border-color: rgba(254, 240, 138, 0.96); background-color: rgba(250, 204, 21, 0.34); }
+  }
+  @keyframes exGoldBadgeLight {
+    0%, 100% { color: #b45309; border-color: rgba(217, 119, 6, 0.55); background-color: rgba(245, 158, 11, 0.16); }
+    50% { color: #92400e; border-color: rgba(217, 119, 6, 0.92); background-color: rgba(250, 204, 21, 0.34); }
+  }
+  @keyframes fcPrism {
+    0%   { background-position: 0% 0%;   box-shadow: 0 0 14px rgba(56, 189, 248, 0.88); }
+    50%  { background-position: 0% 100%; box-shadow: 0 0 18px rgba(244, 114, 182, 0.92); }
+    100% { background-position: 0% 0%;   box-shadow: 0 0 14px rgba(56, 189, 248, 0.88); }
+  }
+  @keyframes finishDropIn {
+    0%   { opacity: 0; transform: translateY(-10px) scale(0.97); box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.55); }
+    58%  { opacity: 1; transform: translateY(1px) scale(1.012); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .lamp-ex-flash { animation: exGoldFlash 0.55s ease-in-out infinite; }
+  .badge-ex-flash { animation: exGoldBadge 0.55s ease-in-out infinite; }
+  .badge-ex-flash-light { animation: exGoldBadgeLight 0.55s ease-in-out infinite; }
+  .lamp-fc-prism {
+    background: linear-gradient(180deg, #38bdf8, #a78bfa, #f472b6, #facc15, #38bdf8);
+    background-size: 100% 300%;
+    animation: fcPrism 1.4s linear infinite;
+  }
+  .finish-anim { animation: finishDropIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .finish-anim { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div id="overlay-root"></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const PARAM_STYLE = (params.get('style') || '').toLowerCase();
+const PARAM_MODE = (params.get('mode') || '').toLowerCase();
+const PARAM_RES = (params.get('res') || '').toLowerCase();
+
+function normalizeLang(v) {
+  const s = String(v || '').trim().toLowerCase();
+  if (!s || s === 'auto') return '';
+  if (s === 'ja' || s.startsWith('ja-') || s.startsWith('ja_')) return 'ja';
+  if (s === 'zh' || s.startsWith('zh-') || s.startsWith('zh_')) return 'zh';
+  if (s === 'en' || s.startsWith('en-') || s.startsWith('en_')) return 'en';
+  return '';
+}
+
+function detectBrowserLang() {
+  const nav = String((typeof navigator !== 'undefined' && (navigator.language || (navigator.languages && navigator.languages[0]))) || '').toLowerCase();
+  if (nav.startsWith('ja')) return 'ja';
+  if (nav.startsWith('zh')) return 'zh';
+  return 'en';
+}
+
+const PARAM_LANG = normalizeLang(params.get('lang'));
+
+const I18N = {
+  ja: {
+    htmlLang: 'ja',
+    docTitle: 'OBS リクエストオーバーレイ',
+    scanToRequest: 'QRでリクエスト',
+    closedShort: '受付終了',
+    requestsPaused: '受付停止中',
+    queueLabel: '待機キュー',
+    queueTitle: 'リクエストキュー',
+    countSongs: n => n + ' 曲',
+    timerClosed: '受付終了',
+    capFull: lim => '上限到達 ' + lim + '/' + lim,
+    capLeft: (rem, lim) => '残り ' + rem + '/' + lim + ' 曲',
+    justPlayed: '直前のプレイ',
+    hostPick: 'ホスト選曲',
+    viewer: 'リスナー',
+    prevBest: '前回の記録',
+    emptyOpen: '待機中のリクエストはありません · QRからリクエスト',
+    emptyClosed: '待機中のリクエストはありません',
+    moreQueued: n => '+' + n + ' 曲待機中',
+    noPlay: 'NO PLAY',
+  },
+  en: {
+    htmlLang: 'en',
+    docTitle: 'OBS Song Request Overlay',
+    scanToRequest: 'Scan to Request',
+    closedShort: 'Closed',
+    requestsPaused: 'Requests Paused',
+    queueLabel: 'Queue',
+    queueTitle: 'Request Queue',
+    countSongs: n => String(n),
+    timerClosed: 'Closed',
+    capFull: lim => 'Cap Full ' + lim + '/' + lim,
+    capLeft: (rem, lim) => rem + '/' + lim + ' left',
+    justPlayed: 'Just Played',
+    hostPick: 'Host Pick',
+    viewer: 'Viewer',
+    prevBest: 'Prev Best',
+    emptyOpen: 'Queue is empty · Scan QR to request',
+    emptyClosed: 'Queue is empty',
+    moreQueued: n => '+' + n + ' more',
+    noPlay: 'NO PLAY',
+  },
+  zh: {
+    htmlLang: 'zh-CN',
+    docTitle: 'OBS 点歌挂件',
+    scanToRequest: '扫码点歌',
+    closedShort: '已截单',
+    requestsPaused: '已暂停接单',
+    queueLabel: '待播队列',
+    queueTitle: '点歌队列',
+    countSongs: n => n + ' 首',
+    timerClosed: '已截止',
+    capFull: lim => '已满 ' + lim + '/' + lim + ' 首',
+    capLeft: (rem, lim) => '余 ' + rem + '/' + lim + ' 首',
+    justPlayed: '刚打完',
+    hostPick: '主播自选',
+    viewer: '观众',
+    prevBest: '这首上一局',
+    emptyOpen: '暂无待播曲目 · 扫码即可点歌',
+    emptyClosed: '暂无待播曲目',
+    moreQueued: n => '+' + n + ' 首排队中',
+    noPlay: '未游玩',
+  },
+};
+
+function resolveLang(st) {
+  if (PARAM_LANG) return PARAM_LANG;
+  const ov = st && st.overlay;
+  const fromState = normalizeLang(ov && ov.language)
+    || normalizeLang(st && st.language)
+    || normalizeLang(st && st.config && st.config.language);
+  return fromState || detectBrowserLang();
+}
+
+let activeDocLang = '';
+function applyDocLang(lang) {
+  const L = I18N[lang] || I18N.en;
+  if (activeDocLang !== lang) {
+    activeDocLang = lang;
+    if (document.documentElement.lang !== L.htmlLang) {
+      document.documentElement.lang = L.htmlLang;
+    }
+    if (document.title !== L.docTitle) {
+      document.title = L.docTitle;
+    }
+  }
+  return L;
+}
+
+/* Harmonized OBSIDIAN DECK Dark Jewel Palette (paired light-mode shades for V3) */
+const TABLE_PALETTE = [
+  { // 0: Satellite (Ice Cyan)
+    d: { bg: 'rgba(56, 189, 248, 0.15)',  bd: 'rgba(56, 189, 248, 0.38)',  fg: '#7dd3fc' },
+    l: { bg: 'rgba(2, 132, 199, 0.11)',   bd: 'rgba(2, 132, 199, 0.34)',   fg: '#0369a1' },
+  },
+  { // 1: Stella (Violet)
+    d: { bg: 'rgba(167, 139, 250, 0.16)', bd: 'rgba(167, 139, 250, 0.40)', fg: '#c4b5fd' },
+    l: { bg: 'rgba(124, 58, 237, 0.10)',  bd: 'rgba(124, 58, 237, 0.32)',  fg: '#6d28d9' },
+  },
+  { // 2: 1st Insane ★ (Ruby)
+    d: { bg: 'rgba(251, 113, 133, 0.16)', bd: 'rgba(251, 113, 133, 0.40)', fg: '#fda4af' },
+    l: { bg: 'rgba(225, 29, 72, 0.10)',   bd: 'rgba(225, 29, 72, 0.32)',   fg: '#be123c' },
+  },
+  { // 3: LN / Luminous (Teal)
+    d: { bg: 'rgba(45, 212, 191, 0.15)',  bd: 'rgba(45, 212, 191, 0.38)',  fg: '#5eead4' },
+    l: { bg: 'rgba(13, 148, 136, 0.11)',  bd: 'rgba(13, 148, 136, 0.32)',  fg: '#0f766e' },
+  },
+  { // 4: Normal ☆/▽ (Amber Gold)
+    d: { bg: 'rgba(251, 191, 36, 0.15)',  bd: 'rgba(251, 191, 36, 0.38)',  fg: '#fcd34d' },
+    l: { bg: 'rgba(217, 119, 6, 0.11)',   bd: 'rgba(217, 119, 6, 0.35)',   fg: '#b45309' },
+  },
+  { // 5: 2nd Insane ▼ (Fuchsia)
+    d: { bg: 'rgba(232, 121, 249, 0.15)', bd: 'rgba(232, 121, 249, 0.38)', fg: '#f0abfc' },
+    l: { bg: 'rgba(192, 38, 211, 0.10)',  bd: 'rgba(192, 38, 211, 0.32)',  fg: '#a21caf' },
+  },
+  { // 6: Scratch 皿/◎ (Orange)
+    d: { bg: 'rgba(251, 146, 60, 0.16)',  bd: 'rgba(251, 146, 60, 0.40)',  fg: '#fdba74' },
+    l: { bg: 'rgba(234, 88, 12, 0.11)',   bd: 'rgba(234, 88, 12, 0.34)',   fg: '#c2410c' },
+  },
+  { // 7: Supernova sn (Cobalt)
+    d: { bg: 'rgba(96, 165, 250, 0.16)',  bd: 'rgba(96, 165, 250, 0.40)',  fg: '#93c5fd' },
+    l: { bg: 'rgba(37, 99, 235, 0.10)',   bd: 'rgba(37, 99, 235, 0.32)',   fg: '#1d4ed8' },
+  },
+  { // 8: Solar so (Lime)
+    d: { bg: 'rgba(163, 230, 53, 0.14)',  bd: 'rgba(163, 230, 53, 0.36)',  fg: '#bef264' },
+    l: { bg: 'rgba(101, 163, 13, 0.11)',  bd: 'rgba(101, 163, 13, 0.35)',  fg: '#4d7c0f' },
+  },
+  { // 9: Delay dl (Amethyst)
+    d: { bg: 'rgba(192, 132, 252, 0.15)', bd: 'rgba(192, 132, 252, 0.38)', fg: '#d8b4fe' },
+    l: { bg: 'rgba(147, 51, 234, 0.10)',  bd: 'rgba(147, 51, 234, 0.32)',  fg: '#7e22ce' },
+  },
+  { // 10: Overjoy ★★ (Crimson)
+    d: { bg: 'rgba(244, 63, 94, 0.18)',   bd: 'rgba(244, 63, 94, 0.44)',   fg: '#fecdd3' },
+    l: { bg: 'rgba(190, 18, 60, 0.12)',   bd: 'rgba(190, 18, 60, 0.36)',   fg: '#9f1239' },
+  },
+];
+
+function badgeStyle(tag, isLight) {
+  const s = String(tag || '').trim().toLowerCase();
+  let idx = -1;
+  if (s.startsWith('★★') || s.startsWith('oj')) idx = 10;
+  else if (s.startsWith('sl')) idx = 0;
+  else if (s.startsWith('st')) idx = 1;
+  else if (s.startsWith('★')) idx = 2;
+  else if (s.startsWith('ln')) idx = 3;
+  else if (s.startsWith('☆') || s.startsWith('▽')) idx = 4;
+  else if (s.startsWith('▼')) idx = 5;
+  else if (s.includes('皿') || s.includes('◎')) idx = 6;
+  else if (s.startsWith('sn')) idx = 7;
+  else if (s.startsWith('so')) idx = 8;
+  else if (s.startsWith('dl')) idx = 9;
+  else {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    idx = Math.abs(h) % TABLE_PALETTE.length;
+  }
+  const p = isLight ? TABLE_PALETTE[idx].l : TABLE_PALETTE[idx].d;
+  return 'background:' + p.bg + ';border-color:' + p.bd + ';color:' + p.fg + ';';
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function fmtBadge(tag, lvl) {
+  const t = String(tag || '').trim();
+  const l = String(lvl || '').trim();
+  if (!t) return l;
+  if (!l) return t.length > 5 ? t.slice(0, 4) : t;
+  if (l.startsWith(t)) return l;
+  if (t.length > 4) return l;
+  return t + l;
+}
+
+function fmtClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+
+/* Harmonized 11-Tier Beatoraja Clear Lamps (0..10) */
+function getLampMeta(code, isLight, L) {
+  const c = Number(code || 0);
+  if (c === 6) {
+    // HARD = incandescent silver-white (#f8fafc)
+    return {
+      text: 'HARD',
+      barStyle: isLight
+        ? 'background:#f8fafc;border-right:1px solid #94a3b8;box-shadow:0 0 6px rgba(15,23,42,0.18);'
+        : 'background:#f8fafc;box-shadow:0 0 12px rgba(248,250,252,0.95),0 0 4px #ffffff;',
+      barClass: '',
+      badgeStyle: isLight
+        ? 'color:#0f172a;background:#ffffff;border-color:#94a3b8;'
+        : 'color:#f8fafc;background:rgba(248,250,252,0.18);border-color:rgba(248,250,252,0.72);',
+      badgeClass: '',
+    };
+  }
+  if (c === 7) {
+    // EX-HARD = flashing gold
+    return {
+      text: 'EX-HARD',
+      barStyle: '',
+      barClass: 'lamp-ex-flash',
+      badgeStyle: '',
+      badgeClass: isLight ? 'badge-ex-flash-light' : 'badge-ex-flash',
+    };
+  }
+  if (c >= 8 && c <= 10) {
+    // FULL COMBO / PERFECT / MAX = animated rainbow prism
+    const prism = {
+      8:  { text: 'FULL COMBO', l: 'color:#0284c7;background:rgba(56,189,248,0.13);border-color:rgba(56,189,248,0.52);',  d: 'color:#7dd3fc;background:linear-gradient(90deg,rgba(56,189,248,0.24),rgba(244,114,182,0.22));border-color:rgba(125,211,252,0.74);' },
+      9:  { text: 'PERFECT',    l: 'color:#4f46e5;background:rgba(99,102,241,0.13);border-color:rgba(99,102,241,0.52);',  d: 'color:#93c5fd;background:linear-gradient(90deg,rgba(96,165,250,0.24),rgba(167,139,250,0.26));border-color:rgba(147,197,253,0.76);' },
+      10: { text: 'MAX',        l: 'color:#be185d;background:rgba(236,72,153,0.13);border-color:rgba(236,72,153,0.52);',  d: 'color:#f9a8d4;background:linear-gradient(90deg,rgba(244,114,182,0.26),rgba(250,204,21,0.22));border-color:rgba(249,168,212,0.8);' },
+    }[c];
+    return {
+      text: prism.text,
+      barStyle: '',
+      barClass: 'lamp-fc-prism',
+      badgeStyle: isLight ? prism.l : prism.d,
+      badgeClass: '',
+    };
+  }
+  const SOLID = {
+    0: { text: (L && L.noPlay) || 'NO PLAY', bar: isLight ? '#cbd5e1' : 'rgba(148,163,184,0.34)', glow: 'none', textL: '#64748b', textD: '#94a3b8', rgb: '148,163,184' },
+    1: { text: 'FAILED',   bar: '#ef4444', glow: 'rgba(239,68,68,0.8)',   textL: '#dc2626', textD: '#f87171', rgb: '239,68,68' },
+    2: { text: 'ASSIST',   bar: '#a855f7', glow: 'rgba(168,85,247,0.75)', textL: '#7e22ce', textD: '#c084fc', rgb: '168,85,247' },
+    3: { text: 'L-ASSIST', bar: '#c084fc', glow: 'rgba(192,132,252,0.7)', textL: '#9333ea', textD: '#d8b4fe', rgb: '192,132,252' },
+    4: { text: 'EASY',     bar: '#22c55e', glow: 'rgba(34,197,94,0.8)',   textL: '#15803d', textD: '#4ade80', rgb: '34,197,94' },
+    5: { text: 'CLEAR',    bar: '#38bdf8', glow: 'rgba(56,189,248,0.78)', textL: '#0369a1', textD: '#7dd3fc', rgb: '56,189,248' },
+  };
+  const cfg = SOLID[c] || SOLID[0];
+  return {
+    text: cfg.text,
+    barStyle: 'background:' + cfg.bar + (cfg.glow === 'none' ? ';' : ';box-shadow:0 0 10px ' + cfg.glow + ';'),
+    barClass: '',
+    badgeStyle: isLight
+      ? 'color:' + cfg.textL + ';background:rgba(' + cfg.rgb + ',0.11);border-color:rgba(' + cfg.rgb + ',0.36);'
+      : 'color:' + cfg.textD + ';background:rgba(' + cfg.rgb + ',0.16);border-color:rgba(' + cfg.rgb + ',0.46);',
+    badgeClass: '',
+  };
+}
+
+let lastState = null;
+let clockOffsetMs = 0;
+let lastFinishedId = null;
+let intakeWasActive = false;
+
+const CLOCK_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>';
+
+function buildIntakePillsHtml(st, showTimer, L) {
+  intakeWasActive = false;
+  if (!showTimer || !st) return '';
+  const pills = [];
+  const closeAt = Number(st.intakeCloseAtMs || 0);
+  if (closeAt > 0) {
+    const remSec = (closeAt - (Date.now() + clockOffsetMs)) / 1000;
+    if (remSec > 0) {
+      intakeWasActive = true;
+      const cls = remSec <= 60 ? ' warn' : '';
+      pills.push(
+        '<span id="ov-intake-timer" class="intake-pill mono tabular-nums' + cls + '">' +
+          CLOCK_ICON_SVG +
+          '<span id="ov-intake-clock">' + fmtClock(remSec) + '</span>' +
+        '</span>'
+      );
+    } else {
+      pills.push('<span class="intake-pill closed">' + esc(L.timerClosed) + '</span>');
+    }
+  }
+  const lim = Number(st.sessionRequestLimit || 0);
+  const cnt = Number(st.sessionRequestCount || 0);
+  if (lim > 0) {
+    const rem = Math.max(0, lim - cnt);
+    const cls = rem === 0 ? ' closed' : (rem <= 2 ? ' warn' : '');
+    pills.push(
+      '<span class="intake-pill tabular-nums' + cls + '">' +
+        esc(rem === 0 ? L.capFull(lim) : L.capLeft(rem, lim)) +
+      '</span>'
+    );
+  }
+  return pills.length ? ('<div class="intake-pills">' + pills.join('') + '</div>') : '';
+}
+
+function resolveRoomOpen(st) {
+  if (!st) return true;
+  if (typeof st.roomOpen === 'boolean') return st.roomOpen;
+  if (st.config && typeof st.config.roomOpen === 'boolean') return st.config.roomOpen;
+  return true;
+}
+
+function render(st) {
+  const isFreshState = Boolean(st && st !== lastState);
+  lastState = st || {};
+  if (isFreshState && st.serverNowMs) {
+    clockOffsetMs = st.serverNowMs - Date.now();
+  }
+  const lang = resolveLang(st);
+  const L = applyDocLang(lang);
+  const ov = (st && st.overlay) || {};
+  const style = ['v1', 'v2', 'v3'].includes(PARAM_STYLE)
+    ? PARAM_STYLE
+    : (['v1', 'v2', 'v3'].includes(ov.style) ? ov.style : 'v1');
+  const mode = ['all', 'queue', 'qr'].includes(PARAM_MODE)
+    ? PARAM_MODE
+    : (['all', 'queue', 'qr'].includes(ov.mode) ? ov.mode : 'all');
+  const resOverridden = ['compact', '720p', '1080p'].includes(PARAM_RES);
+  const res = resOverridden
+    ? PARAM_RES
+    : (['compact', '720p', '1080p'].includes(ov.resolution) ? ov.resolution : '720p');
+
+  const defaultQr = res === '1080p' ? 240 : (res === 'compact' ? 132 : 180);
+  const rawQrSize = (resOverridden && ov.resolution && PARAM_RES !== ov.resolution)
+    ? defaultQr
+    : (ov.qrSize || defaultQr);
+  const qrSize = Math.max(100, Math.min(320, Number(rawQrSize)));
+  const scalePct = Math.max(75, Math.min(160, Number(ov.scale || 100)));
+  const opacity = Math.max(25, Math.min(100, Number(ov.opacity != null ? ov.opacity : 82))) / 100;
+  const maxQueue = Math.max(1, Math.min(10, Number(ov.maxQueueItems || 4)));
+  const showTimer = ov.showTimer !== false;
+  const showLast = ov.showLastResult !== false;
+
+  const root = document.getElementById('overlay-root');
+  root.className = 'res-' + res + (mode === 'qr' ? ' qr-only' : '');
+  root.style.setProperty('--ov-qr-size', qrSize + 'px');
+  root.style.setProperty('--ov-side-qr-size', (100 + Math.round((qrSize - 100) * 0.35)) + 'px');
+  root.style.setProperty('--ov-opacity', String(opacity));
+  root.style.transform = scalePct === 100 ? '' : ('scale(' + (scalePct / 100) + ')');
+
+  const isLight = style === 'v3';
+  const isMin = style === 'v2';
+  const q = (st && st.queue) || [];
+  const lastRes = st && st.lastResult;
+  const qrSvg = (st && (st.qrSvg || st.qrSvgPublic)) || '<span class="qr-placeholder">QR</span>';
+  const open = resolveRoomOpen(st);
+
+  let triggerFinishAnim = false;
+  if (lastRes && lastRes.id && lastRes.id !== lastFinishedId) {
+    if (lastFinishedId !== null) {
+      triggerFinishAnim = true;
+    }
+    lastFinishedId = lastRes.id;
+  }
+
+  const intakeHtml = buildIntakePillsHtml(st, showTimer, L);
+
+  const qrOnlyHtml =
+    '<div class="qr-only-box' + (isMin ? ' row-card' : '') + '">' +
+      '<div class="qr-frame">' + qrSvg + '</div>' +
+      '<div class="qr-eyebrow-row">' +
+        '<span class="live-dot' + (open ? '' : ' off') + '"></span>' +
+        '<span class="eyebrow' + (open ? '' : ' off') + '">' + (open ? 'SCAN TO REQUEST' : 'CLOSED') + '</span>' +
+      '</div>' +
+      '<div class="qr-title">' + esc(open ? L.scanToRequest : L.closedShort) + '</div>' +
+      intakeHtml +
+    '</div>';
+
+  const sideQrHtml =
+    '<div class="qr-side ' + style + '">' +
+      '<div class="qr-frame">' + qrSvg + '</div>' +
+      '<div class="row-card qr-side-label">' + esc(open ? L.scanToRequest : L.closedShort) + '</div>' +
+    '</div>';
+
+  let finishedTopHtml = '';
+  if (showLast && lastRes) {
+    const lm = getLampMeta(lastRes.clear || 0, isLight, L);
+    const badge = lastRes.levelBadge || fmtBadge(lastRes.tableTag, lastRes.tableLevel);
+    const bStyle = badgeStyle(lastRes.tableTag || badge, isLight);
+    finishedTopHtml =
+      '<div class="row-card fin-card' + (triggerFinishAnim ? ' finish-anim' : '') + '">' +
+        '<span class="lamp-bar ' + lm.barClass + '" style="' + lm.barStyle + '"></span>' +
+        '<div class="line-between">' +
+          '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">' +
+            (badge ? '<span class="lvl-tag mono tabular-nums" style="' + bStyle + '">' + esc(badge) + '</span>' : '') +
+            '<span class="song-title truncate">' + esc(lastRes.title) + '</span>' +
+          '</div>' +
+          '<span class="lamp-badge mono ' + lm.badgeClass + '" style="' + lm.badgeStyle + '">' + esc(lm.text) + '</span>' +
+        '</div>' +
+        '<div class="line-between sub tabular-nums" style="font-size:var(--ov-sub-size);margin-top:5px">' +
+          '<span class="truncate">' + esc(L.justPlayed) + ' · ' + esc(lastRes.requesterName || L.hostPick) + '</span>' +
+          (typeof lastRes.minbp === 'number' && lastRes.minbp >= 0 ? '<span class="mono" style="flex-shrink:0;font-weight:600">BP ' + lastRes.minbp + '</span>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  const queueItemsHtml = q.length === 0
+    ? '<div class="row-card empty-card sub">' + esc(open ? L.emptyOpen : L.emptyClosed) + '</div>'
+    : '<div class="stack">' +
+        q.slice(0, maxQueue).map((item, idx) => {
+          const isFirst = idx === 0;
+          const badge = item.levelBadge || fmtBadge(item.tableTag, item.tableLevel);
+          const bStyle = badgeStyle(item.tableTag || badge, isLight);
+          return '<div class="row-card q-row' + (isFirst ? ' is-first' : '') + '">' +
+            '<div class="q-left">' +
+              (badge ? '<span class="lvl-tag mono tabular-nums" style="' + bStyle + '">' + esc(badge) + '</span>' : '') +
+              '<div class="q-info">' +
+                '<div class="song-title truncate">' + esc(item.title) + '</div>' +
+                '<div class="q-req sub truncate">' + esc(item.requesterName || L.viewer) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="q-idx-wrap">' +
+              (isFirst ? '<span class="next-tag mono">NEXT</span>' : '') +
+              '<span class="q-idx mono tabular-nums' + (isFirst ? ' is-first' : '') + '">#' + (idx + 1) + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+        (q.length > maxQueue ? '<div class="sub more-note tabular-nums">' + esc(L.moreQueued(q.length - maxQueue)) + '</div>' : '') +
+      '</div>';
+
+  let prevBottomHtml = '';
+  if (showLast && lastRes) {
+    const prevLm = getLampMeta(lastRes.prevClear || 0, isLight, L);
+    prevBottomHtml =
+      '<div class="row-card prev-card">' +
+        '<span class="lamp-bar thin ' + prevLm.barClass + '" style="' + prevLm.barStyle + '"></span>' +
+        '<span class="sub truncate">' + esc(L.prevBest) + '</span>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0" class="tabular-nums">' +
+          '<span class="lamp-badge mono ' + prevLm.badgeClass + '" style="' + prevLm.badgeStyle + '">' + esc(prevLm.text) + '</span>' +
+          (typeof lastRes.prevBp === 'number' && lastRes.prevBp >= 0 ? '<span class="mono sub" style="font-weight:600">BP ' + lastRes.prevBp + '</span>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  const boxStart = '<div class="box ' + style + '">';
+  let bodyHtml;
+  if (mode === 'qr') {
+    bodyHtml = boxStart + qrOnlyHtml + '</div>';
+  } else {
+    const queueHtml = '<div class="stack">' +
+      '<div class="queue-hdr' + (isMin ? ' row-card' : '') + '">' +
+        '<div class="queue-hdr-left">' +
+          '<span class="live-dot' + (open ? '' : ' off') + '"></span>' +
+          '<div class="queue-hdr-titles">' +
+            '<span class="eyebrow' + (open ? '' : ' off') + '">' + (open ? 'LIVE QUEUE' : 'PAUSED') + '</span>' +
+            '<span class="qr-title">' + esc(L.queueTitle) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<span class="count-chip mono tabular-nums">' + esc(L.countSongs(q.length)) + '</span>' +
+      '</div>' +
+      intakeHtml + finishedTopHtml + queueItemsHtml + prevBottomHtml +
+    '</div>';
+    const queueBox = boxStart + queueHtml + '</div>';
+    bodyHtml = mode === 'queue' ? queueBox :
+      '<div class="combined-layout">' + sideQrHtml + queueBox + '</div>';
+  }
+
+  root.innerHTML = bodyHtml;
+}
+
+/* In-place 1s countdown clock update — never resets EX-HARD / FULL COMBO animations */
+function tickIntakeClock() {
+  if (!lastState) return;
+  const ov = lastState.overlay || {};
+  if (ov.showTimer === false) return;
+  const closeAt = Number(lastState.intakeCloseAtMs || 0);
+  if (closeAt <= 0) return;
+
+  const remSec = (closeAt - (Date.now() + clockOffsetMs)) / 1000;
+  const clockEl = document.getElementById('ov-intake-clock');
+  const pillEl = document.getElementById('ov-intake-timer');
+
+  if (remSec <= 0) {
+    if (intakeWasActive || clockEl) {
+      intakeWasActive = false;
+      render(lastState);
+    }
+    return;
+  }
+
+  if (clockEl && pillEl) {
+    const nextText = fmtClock(remSec);
+    if (clockEl.textContent !== nextText) {
+      clockEl.textContent = nextText;
+    }
+    pillEl.classList.toggle('warn', remSec <= 60);
+  }
+}
+
+let sseEs = null;
+let sseRetryTimer = null;
+function connectSse() {
+  if (sseRetryTimer) {
+    clearTimeout(sseRetryTimer);
+    sseRetryTimer = null;
+  }
+  if (sseEs) {
+    try { sseEs.close(); } catch (_) {}
+    sseEs = null;
+  }
+  const es = new EventSource('/api/events');
+  sseEs = es;
+  es.addEventListener('state', evt => {
+    try { render(JSON.parse(evt.data)); } catch (_) {}
+  });
+  es.onerror = () => {
+    es.close();
+    if (sseEs === es) sseEs = null;
+    if (!sseRetryTimer) {
+      sseRetryTimer = setTimeout(() => {
+        sseRetryTimer = null;
+        connectSse();
+      }, 2500);
+    }
+  };
+}
+
+applyDocLang(PARAM_LANG || detectBrowserLang());
+setInterval(tickIntakeClock, 500);
+
+fetch('/api/state').then(r => r.json()).then(render).catch(() => render({}));
+connectSse();
+</script>
+</body>
+</html>
