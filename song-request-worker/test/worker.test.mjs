@@ -195,6 +195,18 @@ test("Worker viewerHtml templates render cleanly in ja/en/zh, escape XSS, and pa
     assert.ok(viewer.includes('id="shelf-track"'), "Viewer must keep #shelf-track scrubber");
     assert.ok(viewer.includes('id="lang-switch"'), "Viewer must include JA|EN|中 language switcher");
     assert.ok(viewer.includes("raja_viewer_lang"), "Viewer must persist language in raja_viewer_lang");
+    assert.ok(viewer.includes('id="nick-modal"'), "Viewer must include #nick-modal");
+    assert.ok(viewer.includes('id="nick-modal-input"'), "Viewer must include #nick-modal-input");
+    assert.ok(viewer.includes('id="nick-modal-save"'), "Viewer must include #nick-modal-save");
+    assert.ok(viewer.includes('id="nick-modal-skip"'), "Viewer must include #nick-modal-skip");
+    assert.ok(viewer.includes('id="btn-nick-topbar"'), "Viewer must include #btn-nick-topbar");
+    assert.ok(viewer.includes('id="btn-nick-mob"'), "Viewer must include #btn-nick-mob");
+    assert.ok(viewer.includes('id="req-modal-edit-nick"'), "Viewer must include #req-modal-edit-nick");
+    assert.ok(viewer.includes("readCookie"), "Viewer must include readCookie helper");
+    assert.ok(viewer.includes("writeCookie"), "Viewer must include writeCookie helper");
+    assert.ok(viewer.includes("raja_viewer_nick"), "Viewer must persist nickname in raja_viewer_nick cookie");
+    assert.ok(viewer.includes("raja_nick_confirmed_v1"), "Viewer must track raja_nick_confirmed_v1");
+    assert.ok(viewer.includes("raja_nick_skipped"), "Viewer must track raja_nick_skipped in sessionStorage");
     const vParsed = extractHtmlIdsAndScripts(viewer);
     assert.equal(vParsed.scripts.length, 1, "Expected 1 script block in viewerHtml");
     new vm.Script(vParsed.scripts[0], { filename: `viewer-${lang}.js` });
@@ -232,6 +244,95 @@ test("Worker viewerHtml templates render cleanly in ja/en/zh, escape XSS, and pa
   }
   assert.equal(sandbox.fmtCountdown(95), "01:35");
   assert.equal(sandbox.fmtCountdown(5400), "1:30:00");
+
+  // Verify nickname cookie + localStorage persistence helpers in isolated VM
+  const nickBlockMatch = vScript.match(/const NICK_LS_KEY = [\s\S]*?function initNicknameState\(\) \{[\s\S]*?\n\}/);
+  assert.ok(nickBlockMatch, "Could not locate nickname persistence helpers in viewerHtml script");
+  const runNickHarness = ({ lsInit = {}, cookieInit = "", protocol = "https:" }) => {
+    const store = new Map(Object.entries(lsInit));
+    const cookieWrites = [];
+    const jar = new Map();
+    if (cookieInit) {
+      for (const seg of cookieInit.split(";")) {
+        const idx = seg.indexOf("=");
+        if (idx > 0) jar.set(seg.slice(0, idx).trim(), seg.slice(idx + 1).trim());
+      }
+    }
+    const doc = {
+      get cookie() {
+        return Array.from(jar.entries())
+          .map(([k, v]) => `${k}=${v}`)
+          .join("; ");
+      },
+      set cookie(val) {
+        cookieWrites.push(val);
+        const first = String(val).split(";")[0];
+        const idx = first.indexOf("=");
+        if (idx > 0) jar.set(first.slice(0, idx).trim(), first.slice(idx + 1).trim());
+      },
+    };
+    const ctx = {
+      document: doc,
+      location: { protocol },
+      localStorage: {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => store.set(k, String(v)),
+      },
+      sessionStorage: { getItem: () => null, setItem: () => {} },
+      dict: () => ({ defaultNickPrefix: "Guest_" }),
+      crypto: globalThis.crypto,
+    };
+    vm.runInNewContext(
+      `${nickBlockMatch[0]}; this.readCookie = readCookie; this.writeCookie = writeCookie; this.isAutoDefaultNick = isAutoDefaultNick; this.initNicknameState = initNicknameState;`,
+      ctx,
+    );
+    return { ctx, store, cookieWrites, doc };
+  };
+
+  // Fresh visit -> unconfirmed auto-generated guest name, no cookie written yet
+  const fresh = runNickHarness({});
+  const freshRes = fresh.ctx.initNicknameState();
+  assert.equal(freshRes.confirmed, false);
+  assert.ok(fresh.ctx.isAutoDefaultNick(freshRes.name), `Expected auto-generated name, got ${freshRes.name}`);
+  assert.equal(fresh.cookieWrites.length, 0);
+  assert.equal(fresh.store.get("raja_nick_confirmed_v1"), undefined);
+
+  // Cookie write/read roundtrip (ASCII + Unicode + Secure flag on https vs http)
+  fresh.ctx.writeCookie("raja_viewer_nick", "TestDJ_JP", 31536000);
+  assert.ok(fresh.doc.cookie.includes("raja_viewer_nick=TestDJ_JP"));
+  assert.ok(fresh.cookieWrites[0].includes("max-age=31536000"));
+  assert.ok(fresh.cookieWrites[0].includes("SameSite=Lax"));
+  assert.ok(fresh.cookieWrites[0].includes("; Secure"));
+  assert.equal(fresh.ctx.readCookie("raja_viewer_nick"), "TestDJ_JP");
+
+  const httpRun = runNickHarness({ protocol: "http:" });
+  httpRun.ctx.writeCookie("raja_viewer_nick", "音乐玩家_01", 31536000);
+  assert.ok(!httpRun.cookieWrites[0].includes("; Secure"));
+  assert.equal(httpRun.ctx.readCookie("raja_viewer_nick"), "音乐玩家_01");
+
+  // Cookie-only recovery (localStorage cleared) -> restores name & heals localStorage
+  const cookieOnly = runNickHarness({ cookieInit: "raja_viewer_nick=TestDJ_JP" });
+  const cookieRes = cookieOnly.ctx.initNicknameState();
+  assert.equal(cookieRes.name, "TestDJ_JP");
+  assert.equal(cookieRes.confirmed, true);
+  assert.equal(cookieOnly.store.get("raja_nick_v1"), "TestDJ_JP");
+  assert.equal(cookieOnly.store.get("raja_nick_confirmed_v1"), "1");
+
+  // localStorage-only legacy custom nick (cookie cleared) -> restores name & heals cookie
+  const lsOnly = runNickHarness({ lsInit: { raja_nick_v1: "LegacyPlayer" } });
+  const lsRes = lsOnly.ctx.initNicknameState();
+  assert.equal(lsRes.name, "LegacyPlayer");
+  assert.equal(lsRes.confirmed, true);
+  assert.equal(lsOnly.store.get("raja_nick_confirmed_v1"), "1");
+  assert.ok(lsOnly.doc.cookie.includes("raja_viewer_nick=LegacyPlayer"));
+
+  // Auto-generated default pattern check across all locales
+  for (const auto of ["观众_1234", "访客_0000", "ゲスト_9999", "Guest_5678"]) {
+    assert.equal(fresh.ctx.isAutoDefaultNick(auto), true, `Should match auto nick: ${auto}`);
+  }
+  for (const custom of ["TestDJ_JP", "Guest_12345", "DJ_A", "音乐玩家"]) {
+    assert.equal(fresh.ctx.isAutoDefaultNick(custom), false, `Should not match custom nick: ${custom}`);
+  }
 });
 
 test("Accept-Language parsing and request language resolution priority work accurately", () => {

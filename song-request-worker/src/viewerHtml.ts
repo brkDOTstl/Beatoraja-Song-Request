@@ -254,6 +254,16 @@ const VIEWER_SSR_DEFAULTS: Record<
     submitReq: string;
     rulesHeading: string;
     closeAria: string;
+    nickEditTitle: string;
+    nickModalHeading: string;
+    nickModalDesc: string;
+    nickModalLabel: string;
+    nickModalPlaceholder: string;
+    nickModalSave: string;
+    nickModalSkip: string;
+    nickModalStorageBadge: string;
+    reqNickLabel: string;
+    reqNickEdit: string;
   }
 > = {
   ja: {
@@ -295,6 +305,17 @@ const VIEWER_SSR_DEFAULTS: Record<
     submitReq: "リクエストを送信",
     rulesHeading: "ルームのリクエストルール・対象範囲",
     closeAria: "閉じる",
+    nickEditTitle: "表示名を変更",
+    nickModalHeading: "リクエスト表示名を設定",
+    nickModalDesc:
+      "このブラウザのローカルストレージと Cookie に保存され、次回も自動で記憶されます。いつでも変更できます。",
+    nickModalLabel: "表示名（キュー・配信画面に表示されます）",
+    nickModalPlaceholder: "表示名を入力（20文字まで）",
+    nickModalSave: "保存する",
+    nickModalSkip: "ゲストのまま続ける",
+    nickModalStorageBadge: "ローカル保存 · Cookie (1年)",
+    reqNickLabel: "リクエスト名:",
+    reqNickEdit: "変更",
   },
   en: {
     title: "BMS Song Request",
@@ -335,6 +356,17 @@ const VIEWER_SSR_DEFAULTS: Record<
     submitReq: "Send Request",
     rulesHeading: "Room Rules & Allowed Tables",
     closeAria: "Close",
+    nickEditTitle: "Change display name",
+    nickModalHeading: "Set Your Display Name",
+    nickModalDesc:
+      "Saved locally in your browser & cookie so you won't need to enter it again next time. You can change it anytime.",
+    nickModalLabel: "Display name (shown in queue & stream overlay)",
+    nickModalPlaceholder: "Enter display name (max 20 chars)",
+    nickModalSave: "Save Name",
+    nickModalSkip: "Continue as Guest",
+    nickModalStorageBadge: "Local Storage · Cookie (1 yr)",
+    reqNickLabel: "Requesting as:",
+    reqNickEdit: "Edit",
   },
   zh: {
     title: "BMS 远程点歌台",
@@ -374,6 +406,16 @@ const VIEWER_SSR_DEFAULTS: Record<
     submitReq: "发送到房主游戏",
     rulesHeading: "房间点歌规则与开放范围",
     closeAria: "关闭",
+    nickEditTitle: "修改点歌昵称",
+    nickModalHeading: "设置你的点歌昵称",
+    nickModalDesc: "保存在浏览器本地与 Cookie 中，下次扫码自动记住，随时可修改。",
+    nickModalLabel: "点歌昵称（将显示在队列与直播间画面中）",
+    nickModalPlaceholder: "输入你的昵称（最多 20 字）",
+    nickModalSave: "保存昵称",
+    nickModalSkip: "暂用随机访客名",
+    nickModalStorageBadge: "本地配置 · Cookie 记住 1 年",
+    reqNickLabel: "点歌署名:",
+    reqNickEdit: "修改",
   },
 };
 
@@ -1222,6 +1264,37 @@ export function renderViewerHtml(slug: string, initialState: unknown = null, lan
     transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
   }
   .btn-outline-pill:hover { background: var(--bg-surface-2); border-color: var(--border-strong); }
+  .nick-pill {
+    max-width: 176px;
+    padding: 0 11px 0 10px;
+    gap: 6px;
+  }
+  .nick-pill-icon { display: inline-flex; color: #7dd3fc; flex-shrink: 0; }
+  .nick-pill-name { max-width: 112px; }
+  .nick-pill-edit { display: inline-flex; color: var(--ink-muted); flex-shrink: 0; transition: color var(--dur-fast); }
+  .nick-pill:hover .nick-pill-edit { color: #7dd3fc; }
+  .nick-pill.unconfirmed {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+  .mob-nick-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 22px; max-width: 136px; padding: 0 7px; border-radius: 999px;
+    border: 1px solid var(--border-hairline); background: var(--bg-surface-1);
+    color: var(--ink-primary); font-size: 11px; font-weight: 550;
+    flex-shrink: 1; min-width: 0;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .mob-nick-btn:hover, .mob-nick-btn:active {
+    background: var(--accent-soft); border-color: var(--accent-border); color: #7dd3fc;
+  }
+  .mob-nick-btn.unconfirmed {
+    border-color: var(--accent-border); background: var(--accent-soft); color: #7dd3fc;
+  }
+  .mob-nick-icon { display: inline-flex; color: #7dd3fc; flex-shrink: 0; }
+  .mob-nick-name { max-width: 84px; }
+  .mob-nick-edit { display: inline-flex; color: #7dd3fc; opacity: 0.85; flex-shrink: 0; }
+  .mob-nick-btn svg { width: 11px; height: 11px; }
 
   /* Main layout */
   .page { max-width: 1180px; margin: 0 auto; padding: 20px 24px 48px; }
@@ -1761,6 +1834,47 @@ export function renderViewerHtml(slug: string, initialState: unknown = null, lan
   .btn-submit-pill:hover { background: var(--accent-btn-hover); }
   .btn-submit-pill:active { transform: translateY(0.5px) scale(0.99); }
   .btn-submit-pill:disabled { opacity: 0.55; cursor: not-allowed; }
+  .modal-backdrop.modal-top { z-index: 55; }
+  .req-nick-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px 8px 12px; border-radius: 11px;
+    background: var(--bg-inset); border: 1px solid var(--border-subtle);
+  }
+  .req-nick-left {
+    display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12.5px;
+  }
+  .req-nick-label { color: var(--ink-muted); flex-shrink: 0; }
+  .req-nick-val { color: var(--ink-primary); font-weight: 600; }
+  .nick-modal-emblem {
+    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+    background: var(--accent-soft); border: 1px solid var(--accent-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: #7dd3fc; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .nick-modal-desc {
+    margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink-secondary);
+    padding: 10px 12px; border-radius: 11px;
+    background: var(--bg-inset); border: 1px solid var(--border-subtle);
+  }
+  .nick-field-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px;
+  }
+  .nick-field-label { font-size: 12px; color: var(--ink-secondary); }
+  .nick-field-count { font-size: 11px; color: var(--ink-muted); flex-shrink: 0; }
+  .nick-storage-meta {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+  }
+  .nick-storage-dot {
+    width: 6px; height: 6px; border-radius: 999px; background: var(--ok);
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.65); flex-shrink: 0;
+  }
+  .nick-modal-actions .btn-cancel-pill {
+    flex: 1.15; padding: 0 14px; white-space: nowrap;
+  }
+  .nick-modal-actions .btn-submit-pill {
+    flex: 1.35; padding: 0 16px; white-space: nowrap;
+  }
 
   .rules-body { padding: 18px 20px; max-height: 74vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 12.5px; }
   .rules-group {
@@ -1851,6 +1965,7 @@ export function renderViewerHtml(slug: string, initialState: unknown = null, lan
     .lang-switch { height: 30px; }
     .lang-btn { height: 24px; min-width: 26px; padding: 0 6px; font-size: 10.5px; }
     .btn-outline-pill { height: 30px; width: 30px; padding: 0; justify-content: center; }
+    #btn-nick-topbar { display: none; }
     #btn-rules-label { display: none; }
     .desk-search { display: none; }
     .mob-search { display: block; }
@@ -1915,6 +2030,11 @@ export function renderViewerHtml(slug: string, initialState: unknown = null, lan
 
       <div class="top-actions">
         ${renderLangSwitchHtml(lang)}
+        <button id="btn-nick-topbar" type="button" class="btn-outline-pill nick-pill" aria-label="${escapeHtml(d.nickEditTitle)}" title="${escapeHtml(d.nickEditTitle)}">
+          <span id="icon-user-desk" class="nick-pill-icon"></span>
+          <span id="nick-topbar-label" class="truncate nick-pill-name"></span>
+          <span id="icon-edit-desk" class="nick-pill-edit"></span>
+        </button>
         <button id="btn-rules" type="button" class="btn-outline-pill" aria-label="${escapeHtml(d.rules)}" title="${escapeHtml(d.rules)}">
           <span id="icon-shield" style="display:inline-flex"></span>
           <span id="btn-rules-label">${escapeHtml(d.rules)}</span>
@@ -1931,6 +2051,11 @@ export function renderViewerHtml(slug: string, initialState: unknown = null, lan
       <div class="mob-ribbon-right">
         <span id="mob-intake-chip" class="mob-ribbon-pill tabular-nums hidden"></span>
         <span id="mob-mode-chip" class="mob-ribbon-mode tabular-nums">7K SP</span>
+        <button type="button" id="btn-nick-mob" class="mob-nick-btn" aria-label="${escapeHtml(d.nickEditTitle)}" title="${escapeHtml(d.nickEditTitle)}">
+          <span id="icon-user-mob" class="mob-nick-icon"></span>
+          <span id="nick-mob-label" class="truncate mob-nick-name"></span>
+          <span id="icon-edit-mob" class="mob-nick-edit"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -2111,6 +2236,14 @@ export function renderViewerHtml(slug: string, initialState: unknown = null, lan
         <button type="button" id="req-modal-close" class="modal-close" aria-label="${escapeHtml(d.closeAria)}">✕</button>
       </div>
       <div id="req-modal-stats" class="modal-stats tabular-nums"></div>
+      <div class="req-nick-row">
+        <div class="req-nick-left">
+          <span id="icon-user-req" style="display:inline-flex;color:#7dd3fc;flex-shrink:0"></span>
+          <span id="req-modal-nick-label" class="req-nick-label">${escapeHtml(d.reqNickLabel)}</span>
+          <span id="req-modal-nick-value" class="req-nick-val truncate"></span>
+        </div>
+        <button type="button" id="req-modal-edit-nick" class="link-btn">${escapeHtml(d.reqNickEdit)}</button>
+      </div>
       <div>
         <label id="req-note-label" for="req-modal-note" style="display:block;font-size:12px;color:var(--ink-secondary);margin-bottom:7px">${escapeHtml(d.noteLabel)}</label>
         <input id="req-modal-note" class="text-input" style="width:100%;height:42px" type="text" maxlength="60" placeholder="${escapeHtml(d.notePlaceholder)}" />
@@ -2135,6 +2268,39 @@ export function renderViewerHtml(slug: string, initialState: unknown = null, lan
         <button type="button" id="rules-modal-close" class="modal-close" aria-label="${escapeHtml(d.closeAria)}">✕</button>
       </div>
       <div id="rules-modal-body" class="rules-body custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Nickname Onboarding / Rename Modal -->
+  <div id="nick-modal" class="modal-backdrop modal-top hidden" role="dialog" aria-modal="true" aria-labelledby="nick-modal-heading">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0">
+          <div id="icon-nick-modal" class="nick-modal-emblem"></div>
+          <div style="min-width:0">
+            <div class="eyebrow" style="margin-bottom:2px">GUEST IDENTITY</div>
+            <div id="nick-modal-heading" style="font-size:15.5px;font-weight:650;letter-spacing:-0.015em">${escapeHtml(d.nickModalHeading)}</div>
+          </div>
+        </div>
+        <button type="button" id="nick-modal-close" class="modal-close" aria-label="${escapeHtml(d.closeAria)}">✕</button>
+      </div>
+      <p id="nick-modal-desc" class="nick-modal-desc">${escapeHtml(d.nickModalDesc)}</p>
+      <div>
+        <div class="nick-field-head">
+          <label id="nick-modal-label" for="nick-modal-input" class="nick-field-label">${escapeHtml(d.nickModalLabel)}</label>
+          <span id="nick-modal-count" class="mono tabular-nums nick-field-count">0/20</span>
+        </div>
+        <input id="nick-modal-input" class="text-input" style="width:100%;height:42px;font-size:13.5px" type="text" maxlength="20" autocomplete="nickname" placeholder="${escapeHtml(d.nickModalPlaceholder)}" />
+        <div class="nick-storage-meta">
+          <span class="nick-storage-dot"></span>
+          <span id="nick-modal-storage">${escapeHtml(d.nickModalStorageBadge)}</span>
+        </div>
+      </div>
+      <div class="modal-actions nick-modal-actions">
+        <button type="button" id="nick-modal-skip" class="btn-cancel-pill">${escapeHtml(d.nickModalSkip)}</button>
+        <button type="button" id="nick-modal-save" class="btn-submit-pill">${escapeHtml(d.nickModalSave)}</button>
+      </div>
     </div>
   </div>
 
@@ -2279,6 +2445,17 @@ const I18N = {
     toastWithdrawNetErr: '通信エラーのため取り消せませんでした',
     toastNickEmpty: '表示名を入力してください',
     toastNickSaved: name => '表示名を「' + name + '」に変更しました',
+    nickEditTitle: '表示名を変更',
+    nickModalHeadingFirst: 'リクエスト表示名を設定',
+    nickModalHeadingEdit: 'リクエスト表示名を変更',
+    nickModalDesc: 'このブラウザのローカルストレージと Cookie に保存され、次回も自動で記憶されます。いつでも変更できます。',
+    nickModalLabel: '表示名（キュー・配信画面に表示されます）',
+    nickModalPlaceholder: '表示名を入力（20文字まで）',
+    nickModalSave: '保存する',
+    nickModalSkip: 'ゲストのまま続ける',
+    nickModalStorageBadge: 'ローカル保存 · Cookie (1年)',
+    reqNickLabel: 'リクエスト名:',
+    reqNickEdit: '変更',
   },
   en: {
     pageTitleSuffix: 'BMS Requests',
@@ -2412,6 +2589,17 @@ const I18N = {
     toastWithdrawNetErr: 'Network error — could not withdraw',
     toastNickEmpty: 'Display name cannot be empty',
     toastNickSaved: name => 'Display name updated to “' + name + '”',
+    nickEditTitle: 'Change display name',
+    nickModalHeadingFirst: 'Set Your Display Name',
+    nickModalHeadingEdit: 'Change Display Name',
+    nickModalDesc: 'Saved locally in your browser & cookie so you won’t need to enter it again next time. You can change it anytime.',
+    nickModalLabel: 'Display name (shown in queue & stream overlay)',
+    nickModalPlaceholder: 'Enter display name (max 20 chars)',
+    nickModalSave: 'Save Name',
+    nickModalSkip: 'Continue as Guest',
+    nickModalStorageBadge: 'Local Storage · Cookie (1 yr)',
+    reqNickLabel: 'Requesting as:',
+    reqNickEdit: 'Edit',
   },
   zh: {
     pageTitleSuffix: 'BMS 远程点歌',
@@ -2545,6 +2733,17 @@ const I18N = {
     toastWithdrawNetErr: '网络异常，撤回失败',
     toastNickEmpty: '昵称不能为空',
     toastNickSaved: name => '昵称已更新为「' + name + '」',
+    nickEditTitle: '修改点歌昵称',
+    nickModalHeadingFirst: '设置你的点歌昵称',
+    nickModalHeadingEdit: '修改点歌昵称',
+    nickModalDesc: '保存在浏览器本地与 Cookie 中，下次扫码自动记住，随时可修改。',
+    nickModalLabel: '点歌昵称（将显示在队列与直播间画面中）',
+    nickModalPlaceholder: '输入你的昵称（最多 20 字）',
+    nickModalSave: '保存昵称',
+    nickModalSkip: '暂用随机访客名',
+    nickModalStorageBadge: '本地配置 · Cookie 记住 1 年',
+    reqNickLabel: '点歌署名:',
+    reqNickEdit: '修改',
   },
 };
 
@@ -2589,6 +2788,9 @@ const ICONS = {
   ban: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>',
   chevLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
   chevRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  user: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  userLg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  edit: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
 };
 
 const MODE_LABELS = { 5: '5K', 7: '7K SP', 9: '9K PMS', 10: '10K DP', 14: '14K DP', 24: '24K', 25: '24K', 50: '48K' };
@@ -2703,6 +2905,53 @@ function fmtGuestAvatar(name) {
   return Array.from(s).slice(0, 2).join('').toUpperCase();
 }
 
+const NICK_LS_KEY = 'raja_nick_v1';
+const NICK_CONFIRMED_KEY = 'raja_nick_confirmed_v1';
+const NICK_COOKIE_NAME = 'raja_viewer_nick';
+const NICK_SKIPPED_KEY = 'raja_nick_skipped';
+const NICK_COOKIE_MAX_AGE = 31536000;
+const AUTO_NICK_RE = /^(观众|访客|ゲスト|Guest)_\\d{4}$/;
+
+function readLs(key) {
+  try { return localStorage.getItem(key) || ''; } catch (_) { return ''; }
+}
+function writeLs(key, value) {
+  try { localStorage.setItem(key, value); } catch (_) {}
+}
+function readCookie(name) {
+  try {
+    const raw = document.cookie || '';
+    if (!raw) return '';
+    const prefix = name + '=';
+    const parts = raw.split(';');
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i].trim();
+      if (part.startsWith(prefix)) {
+        const val = part.slice(prefix.length);
+        try { return decodeURIComponent(val); } catch (_) { return val; }
+      }
+    }
+  } catch (_) {}
+  return '';
+}
+function writeCookie(name, value, maxAgeSec) {
+  try {
+    const ttl = Number.isFinite(maxAgeSec) ? Math.max(0, Math.floor(maxAgeSec)) : NICK_COOKIE_MAX_AGE;
+    let cookie = name + '=' + encodeURIComponent(String(value == null ? '' : value))
+      + '; path=/; max-age=' + ttl + '; SameSite=Lax';
+    if (typeof location !== 'undefined' && location.protocol === 'https:') {
+      cookie += '; Secure';
+    }
+    document.cookie = cookie;
+  } catch (_) {}
+}
+function isAutoDefaultNick(name) {
+  return AUTO_NICK_RE.test(String(name || '').trim());
+}
+function isNickSkippedInSession() {
+  try { return sessionStorage.getItem(NICK_SKIPPED_KEY) === '1'; } catch (_) { return false; }
+}
+
 function getFingerprint() {
   let fp = '';
   try { fp = localStorage.getItem('raja_fp_v1') || ''; } catch (_) {}
@@ -2714,14 +2963,31 @@ function getFingerprint() {
   }
   return fp;
 }
-function getSavedNick() {
-  let n = '';
-  try { n = localStorage.getItem('raja_nick_v1') || ''; } catch (_) {}
-  if (!n) {
-    n = dict().defaultNickPrefix + Math.floor(1000 + Math.random() * 9000);
-    try { localStorage.setItem('raja_nick_v1', n); } catch (_) {}
+function initNicknameState() {
+  const lsNick = readLs(NICK_LS_KEY).trim().slice(0, 20);
+  const lsConfirmed = readLs(NICK_CONFIRMED_KEY) === '1';
+  const cookieNick = readCookie(NICK_COOKIE_NAME).trim().slice(0, 20);
+  const lsHasCustom = !!lsNick && !isAutoDefaultNick(lsNick);
+  const confirmed = !!cookieNick || lsConfirmed || lsHasCustom;
+
+  let resolved = '';
+  if (lsNick && (lsConfirmed || lsHasCustom)) {
+    resolved = lsNick;
+  } else if (cookieNick) {
+    resolved = cookieNick;
+  } else if (lsNick) {
+    resolved = lsNick;
+  } else {
+    resolved = dict().defaultNickPrefix + Math.floor(1000 + Math.random() * 9000);
+    writeLs(NICK_LS_KEY, resolved);
   }
-  return n;
+
+  if (confirmed) {
+    if (lsNick !== resolved) writeLs(NICK_LS_KEY, resolved);
+    if (!lsConfirmed) writeLs(NICK_CONFIRMED_KEY, '1');
+    if (cookieNick !== resolved) writeCookie(NICK_COOKIE_NAME, resolved, NICK_COOKIE_MAX_AGE);
+  }
+  return { name: resolved, confirmed };
 }
 function loadMyIds() {
   try {
@@ -2734,7 +3000,10 @@ function saveMyIds() {
 }
 
 const fpHash = getFingerprint();
-let guestName = getSavedNick();
+const initNick = initNicknameState();
+let guestName = initNick.name;
+let hasConfirmedNick = initNick.confirmed;
+let nickModalFirstVisit = false;
 const myQueueIds = loadMyIds();
 
 let roomState = null;
@@ -2874,6 +3143,81 @@ function renderStaticIcons() {
   document.getElementById('icon-mob-rules').innerHTML = ICONS.shield;
   document.getElementById('icon-chev-left').innerHTML = ICONS.chevLeft;
   document.getElementById('icon-chev-right').innerHTML = ICONS.chevRight;
+  document.getElementById('icon-user-desk').innerHTML = ICONS.user;
+  document.getElementById('icon-edit-desk').innerHTML = ICONS.edit;
+  document.getElementById('icon-user-mob').innerHTML = ICONS.user;
+  document.getElementById('icon-edit-mob').innerHTML = ICONS.edit;
+  document.getElementById('icon-user-req').innerHTML = ICONS.user;
+  document.getElementById('icon-nick-modal').innerHTML = ICONS.userLg;
+}
+
+function renderNickModalCopy() {
+  const t = dict();
+  document.getElementById('nick-modal-heading').textContent =
+    nickModalFirstVisit ? t.nickModalHeadingFirst : t.nickModalHeadingEdit;
+  document.getElementById('nick-modal-desc').textContent = t.nickModalDesc;
+  document.getElementById('nick-modal-label').textContent = t.nickModalLabel;
+  document.getElementById('nick-modal-input').placeholder = t.nickModalPlaceholder;
+  document.getElementById('nick-modal-save').textContent = t.nickModalSave;
+  document.getElementById('nick-modal-skip').textContent =
+    nickModalFirstVisit ? t.nickModalSkip : t.cancelBtn;
+  document.getElementById('nick-modal-storage').textContent = t.nickModalStorageBadge;
+  document.getElementById('nick-modal-close').setAttribute('aria-label', t.closeAria);
+}
+
+function updateNickCharCount() {
+  const inp = document.getElementById('nick-modal-input');
+  document.getElementById('nick-modal-count').textContent = inp.value.length + '/20';
+}
+
+function persistNickname(rawName) {
+  const v = String(rawName == null ? '' : rawName).trim().slice(0, 20);
+  if (!v) {
+    showToast(dict().toastNickEmpty, true);
+    return false;
+  }
+  guestName = v;
+  hasConfirmedNick = true;
+  writeLs(NICK_LS_KEY, guestName);
+  writeLs(NICK_CONFIRMED_KEY, '1');
+  writeCookie(NICK_COOKIE_NAME, guestName, NICK_COOKIE_MAX_AGE);
+  try { sessionStorage.removeItem(NICK_SKIPPED_KEY); } catch (_) {}
+  renderHeaderAndIdentity();
+  renderQueueAndHistory();
+  if (modalSong && !document.getElementById('request-modal').classList.contains('hidden')) {
+    renderRequestModalContent(modalSong);
+  }
+  showToast(dict().toastNickSaved(guestName), false);
+  return true;
+}
+
+function openNickModal(isFirstVisit) {
+  nickModalFirstVisit = !!isFirstVisit;
+  renderNickModalCopy();
+  const inp = document.getElementById('nick-modal-input');
+  inp.value = nickModalFirstVisit ? '' : guestName;
+  updateNickCharCount();
+  document.getElementById('nick-modal').classList.remove('hidden');
+  setTimeout(() => {
+    inp.focus();
+    if (!nickModalFirstVisit && inp.value) inp.select();
+  }, 40);
+}
+
+function closeNickModal(markSkipped) {
+  if (markSkipped && nickModalFirstVisit) {
+    try { sessionStorage.setItem(NICK_SKIPPED_KEY, '1'); } catch (_) {}
+  }
+  document.getElementById('nick-modal').classList.add('hidden');
+}
+
+function saveNickModal() {
+  const inp = document.getElementById('nick-modal-input');
+  if (persistNickname(inp.value)) {
+    closeNickModal(false);
+  } else {
+    inp.focus();
+  }
 }
 
 function applyStaticI18n() {
@@ -2891,6 +3235,12 @@ function applyStaticI18n() {
   const rulesBtn = document.getElementById('btn-rules');
   rulesBtn.setAttribute('aria-label', t.rulesBtn);
   rulesBtn.title = t.rulesBtn;
+  const nickTopBtn = document.getElementById('btn-nick-topbar');
+  nickTopBtn.setAttribute('aria-label', t.nickEditTitle);
+  nickTopBtn.title = t.nickEditTitle;
+  const nickMobBtn = document.getElementById('btn-nick-mob');
+  nickMobBtn.setAttribute('aria-label', t.nickEditTitle);
+  nickMobBtn.title = t.nickEditTitle;
 
   document.getElementById('closed-heading').textContent = t.closedHeading;
   document.getElementById('closed-reason').textContent = t.closedReason;
@@ -2917,12 +3267,15 @@ function applyStaticI18n() {
   document.getElementById('mob-browse-label').textContent = t.mobBrowse;
   document.getElementById('mob-rules-label').textContent = t.mobRules;
 
+  document.getElementById('req-modal-nick-label').textContent = t.reqNickLabel;
+  document.getElementById('req-modal-edit-nick').textContent = t.reqNickEdit;
   document.getElementById('req-note-label').textContent = t.noteLabel;
   document.getElementById('req-modal-note').placeholder = t.notePlaceholder;
   document.getElementById('req-modal-cancel').textContent = t.cancelBtn;
   document.getElementById('req-modal-close').setAttribute('aria-label', t.closeAria);
   document.getElementById('rules-modal-heading').textContent = t.rulesHeading;
   document.getElementById('rules-modal-close').setAttribute('aria-label', t.closeAria);
+  renderNickModalCopy();
 
   document.getElementById('req-preset-chips').innerHTML = t.presets.map(p =>
     '<button type="button" class="preset-chip" data-preset="' + esc(p.text) + '">' + esc(p.label) + '</button>'
@@ -3035,6 +3388,10 @@ function renderHeaderAndIdentity() {
 
   document.getElementById('guest-avatar').textContent = fmtGuestAvatar(guestName);
   document.getElementById('guest-name-label').textContent = guestName;
+  document.getElementById('nick-topbar-label').textContent = guestName;
+  document.getElementById('nick-mob-label').textContent = guestName;
+  document.getElementById('btn-nick-topbar').classList.toggle('unconfirmed', !hasConfirmedNick);
+  document.getElementById('btn-nick-mob').classList.toggle('unconfirmed', !hasConfirmedNick);
   const mine = getMyQueueCount();
   const maxU = Number(rules.maxPerUser || 0);
   document.getElementById('guest-quota-label').textContent = t.guestQuota(mine, maxU || '∞');
@@ -3425,6 +3782,7 @@ function renderRequestModalContent(row) {
     '<div class="stat-cell"><div class="stat-label">' + esc(t.statNotes) + '</div><div class="stat-val">' + (row.notes ? row.notes.toLocaleString() : '—') + '</div></div>' +
     '<div class="stat-cell"><div class="stat-label">' + esc(t.statLength) + '</div><div class="stat-val">' + (row.lengthSec ? fmtSec(row.lengthSec) : '—') + '</div></div>' +
     '<div class="stat-cell"><div class="stat-label">' + esc(t.statTempo) + '</div><div class="stat-val">' + (row.bpm ? (esc(row.bpm) + ' BPM') : '—') + '</div></div>';
+  document.getElementById('req-modal-nick-value').textContent = guestName;
   const submitBtn = document.getElementById('req-modal-submit');
   submitBtn.textContent = submittingReq ? t.submittingReq : t.submitReq;
 }
@@ -3721,6 +4079,8 @@ function connectWs() {
       } else if (msg.type === 'room_closed') {
         roomClosed = true;
         if (wsPingTimer) { clearInterval(wsPingTimer); wsPingTimer = null; }
+        closeNickModal(false);
+        closeRequestModal();
         document.getElementById('viewer-workspace').classList.add('hidden');
         document.getElementById('closed-banner').classList.remove('hidden');
         renderHeaderAndIdentity();
@@ -3805,6 +4165,18 @@ document.getElementById('clear-search-desk').addEventListener('click', () => han
 document.getElementById('clear-search-mob').addEventListener('click', () => handleSearch(''));
 document.getElementById('btn-rules').addEventListener('click', openRulesModal);
 document.getElementById('mob-tab-rules').addEventListener('click', openRulesModal);
+document.getElementById('btn-nick-topbar').addEventListener('click', () => openNickModal(false));
+document.getElementById('btn-nick-mob').addEventListener('click', () => openNickModal(false));
+document.getElementById('req-modal-edit-nick').addEventListener('click', () => openNickModal(false));
+document.getElementById('nick-modal-save').addEventListener('click', saveNickModal);
+document.getElementById('nick-modal-skip').addEventListener('click', () => closeNickModal(true));
+document.getElementById('nick-modal-close').addEventListener('click', () => closeNickModal(true));
+document.getElementById('nick-modal').addEventListener('click', e => { if (e.target.id === 'nick-modal') closeNickModal(true); });
+document.getElementById('nick-modal-input').addEventListener('input', updateNickCharCount);
+document.getElementById('nick-modal-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); saveNickModal(); }
+  if (e.key === 'Escape') { e.stopPropagation(); closeNickModal(true); }
+});
 document.getElementById('rules-modal-close').addEventListener('click', () => document.getElementById('rules-modal').classList.add('hidden'));
 document.getElementById('rules-modal').addEventListener('click', e => { if (e.target.id === 'rules-modal') document.getElementById('rules-modal').classList.add('hidden'); });
 
@@ -3922,6 +4294,10 @@ document.getElementById('req-preset-chips').addEventListener('click', e => {
 
 window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (!document.getElementById('nick-modal').classList.contains('hidden')) {
+    closeNickModal(true);
+    return;
+  }
   if (!document.getElementById('request-modal').classList.contains('hidden')) closeRequestModal();
   if (!document.getElementById('rules-modal').classList.contains('hidden')) document.getElementById('rules-modal').classList.add('hidden');
 });
@@ -3941,14 +4317,10 @@ function closeRename() {
   document.getElementById('btn-rename-open').classList.remove('hidden');
 }
 function saveRename() {
-  const v = document.getElementById('guest-rename-input').value.trim().slice(0, 20);
-  if (!v) { showToast(dict().toastNickEmpty, true); return; }
-  guestName = v;
-  try { localStorage.setItem('raja_nick_v1', guestName); } catch (_) {}
-  closeRename();
-  showToast(dict().toastNickSaved(guestName), false);
-  renderHeaderAndIdentity();
-  renderQueueAndHistory();
+  const v = document.getElementById('guest-rename-input').value;
+  if (persistNickname(v)) {
+    closeRename();
+  }
 }
 document.getElementById('btn-rename-save').addEventListener('click', saveRename);
 document.getElementById('btn-rename-cancel').addEventListener('click', closeRename);
@@ -3979,6 +4351,9 @@ if (INIT_STATE) {
   applyRoomState(INIT_STATE);
 } else {
   renderHeaderAndIdentity();
+}
+if (!roomClosed && !hasConfirmedNick && !isNickSkippedInSession()) {
+  openNickModal(true);
 }
 connectWs();
 </script>
