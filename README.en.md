@@ -28,6 +28,10 @@ Full **日本語 / English / 简体中文** multilingual support is built in acr
 - Live hotkey rebinding inside the menu (with built-in conflict hints for `F1`–`F12` / `INSERT`), or edit `inGameMenuKey` offline in `mod/songreq/songreq-config.json` (set `"NONE"` to disable).
 - Instant `JA / EN / 中` language switcher in the header.
 
+### RajaLauncher Plugin UI Integration (`META-INF/rajalauncher-plugin.json`)
+- `songrequest.jar` embeds its own self-contained Fluent management UI (`META-INF/launcher-ui/*`) declared via `META-INF/rajalauncher-plugin.json`.
+- When you place and enable `songrequest.jar` inside [**RajaLauncher**](https://github.com/brkDOTstl/RajaLauncher) (`v1.1.0+`), the launcher dynamically mounts the Song Request tab (QR codes, OBS overlay tuning, queue/history, difficulty table filters, and rules/blacklist) in the sidebar with both offline editing and live in-game control—requiring zero hardcoded MOD UI in the launcher itself.
+
 ### Web Host Console (`/admin` & LAN Mobile Access)
 - Passwordless local access at `http://127.0.0.1:2626/admin`.
 - Protected LAN access from any smartphone or tablet on the same network at `http://<LAN-IP>:2626/admin` using an auto-generated 4-digit `lanPin` (viewable in the in-game menu `HOME`, local `/admin`, or `mod/songreq/songreq-config.json`).
@@ -211,7 +215,9 @@ Example splitting QR and Queue into two independent OBS Browser Sources:
 Beatoraja-Song-Request/
 ├── song-request-agent/          # JavaAgent MOD (Java 11+, zero external runtime deps)
 │   ├── src/raja/songreq/        # Bytecode hooks, DB reader, HTTP/SSE, Relay client, In-Game Menu
-│   ├── resources/raja/songreq/  # Self-contained Web Host Console (admin.html) & OBS Overlay (overlay.html)
+│   ├── resources/
+│   │   ├── META-INF/            # RajaLauncher Plugin UI manifest & bundle (rajalauncher-plugin.json / launcher-ui)
+│   │   └── raja/songreq/        # Self-contained Web Host Console (admin.html) & OBS Overlay (overlay.html)
 │   ├── test/raja/songreq/       # Verification test suite
 │   └── build-agent.ps1          # Build script (outputs build/songrequest.jar)
 └── song-request-worker/         # Cloudflare Worker + Durable Object relay

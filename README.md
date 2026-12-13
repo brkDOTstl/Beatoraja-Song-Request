@@ -28,6 +28,10 @@
 - ホットキーはメニュー内からライブで再割り当て可能（`F1`–`F12` / `INSERT` 選択時の競合ヒント表示あり）で、`mod/songreq/songreq-config.json` の `inGameMenuKey` からのオフライン編集（`"NONE"` で無効化）にも対応しています。
 - ヘッダーの `JA / EN / 中` スイッチャーで即座に表示言語を切り替えられます。
 
+### RajaLauncher プラグイン UI 自動統合（`META-INF/rajalauncher-plugin.json`）
+- `songrequest.jar` 自体に専用の管理 UI（`META-INF/launcher-ui/*`）とマニフェスト（`META-INF/rajalauncher-plugin.json`）を同梱しています。
+- [**RajaLauncher**](https://github.com/brkDOTstl/RajaLauncher)（`v1.1.0+`）配下で `songrequest.jar` を有効化すると、ランチャー側へ追加コードを書かなくてもサイドバーに「リクエスト」管理タブ（QR・OBS 設定・キュー・難易度表フィルタ・ルール設定）が自動でマウントされ、オフライン編集と起動中のライブ操作の両方に対応します。
+
 ### Web 管理コンソール（`/admin` & LAN スマホ操作）
 - ローカル PC からは `http://127.0.0.1:2626/admin` へ PIN なしでアクセスできます。
 - 同一 LAN 内のスマートフォン・タブレットからは `http://<LAN-IP>:2626/admin` へアクセスでき、初回起動時に自動生成される 4 桁の `lanPin`（ゲーム内メニュー `HOME`・ローカル `/admin`・`mod/songreq/songreq-config.json` で確認可能）で保護されます。
@@ -211,7 +215,9 @@ java -Xms1g -Xmx4g \
 Beatoraja-Song-Request/
 ├── song-request-agent/          # JavaAgent MOD (Java 11+, 外部ランタイム依存ゼロ)
 │   ├── src/raja/songreq/        # バイトコードフック、DB読込、HTTP/SSE、リレー、ゲーム内UI
-│   ├── resources/raja/songreq/  # Web管理コンソール (admin.html)・OBSオーバーレイ (overlay.html)
+│   ├── resources/
+│   │   ├── META-INF/            # RajaLauncher プラグイン UI マニフェスト＆管理画面 (rajalauncher-plugin.json / launcher-ui)
+│   │   └── raja/songreq/        # Web管理コンソール (admin.html)・OBSオーバーレイ (overlay.html)
 │   ├── test/raja/songreq/       # 検証テストスイート
 │   └── build-agent.ps1          # ビルドスクリプト (build/songrequest.jar を出力)
 └── song-request-worker/         # Cloudflare Worker + Durable Object リレー
